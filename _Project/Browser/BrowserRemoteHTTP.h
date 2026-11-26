@@ -2,7 +2,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// Pure HTTP/1.1 helpers for Nebula Remote (Foundation only, so they also build
+// Pure HTTP/1.1 helpers for Casiopea Remote (Foundation only, so they also build
 // in the macOS test runner under _Project/Tests).
 
 static const NSUInteger kBrowserRemoteMaxHeaderBytes = 16 * 1024;

@@ -280,7 +280,7 @@ static NSString *BrowserNativePlayerPressPhaseString(UIPressPhase phase) {
     }
 }
 
-#pragma mark - Nebula Remote
+#pragma mark - Casiopea Remote
 
 - (void)notifyRemoteMediaStateDidChange {
     if (self.remoteMediaStateDidChange != nil) {

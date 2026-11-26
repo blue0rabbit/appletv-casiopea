@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Compiles the pure-Foundation Nebula Remote sources for macOS and runs their tests.
+# Compiles the pure-Foundation Casiopea Remote sources for macOS and runs their tests.
 set -e
 cd "$(dirname "$0")/.."
 OUT=$(mktemp -d)/remote-tests

@@ -14,7 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)webView:(id _Nonnull)webView requestsPresentingAlertController:(UIAlertController * _Nonnull)alertController;
 // The page requested video fullscreen (info keys: src, time, title).
 - (void)webView:(id _Nonnull)webView didRequestFullscreenWithVideoInfo:(NSDictionary * _Nonnull)videoInfo;
-// Nebula Remote: the page's active <video> changed (keys: id, title, time, duration,
+// Casiopea Remote: the page's active <video> changed (keys: id, title, time, duration,
 // playing, rate; or id + gone). frame is the WKFrameInfo it came from, for
 // evaluateJavaScriptStringAsync:inFrame:.
 - (void)webView:(id _Nonnull)webView didUpdateMediaState:(NSDictionary * _Nonnull)mediaState frame:(id _Nullable)frame;

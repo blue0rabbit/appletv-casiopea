@@ -4,7 +4,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// Minimal RFC 6455 support for the Nebula Remote trackpad: handshake, client
+// Minimal RFC 6455 support for the Casiopea Remote trackpad: handshake, client
 // frame decoding (masked, final, text/close/ping/pong, ≤ 1 KB) and the few
 // server frames we send. Foundation + CommonCrypto only (tested on macOS).
 

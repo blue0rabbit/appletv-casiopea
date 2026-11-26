@@ -10,7 +10,7 @@ NS_ASSUME_NONNULL_BEGIN
              requestHeaders:(nullable NSDictionary<NSString *, NSString *> *)requestHeaders
                     cookies:(nullable NSArray<NSHTTPCookie *> *)cookies NS_DESIGNATED_INITIALIZER;
 
-// Nebula Remote. Called on the main queue whenever the playhead, play state or
+// Casiopea Remote. Called on the main queue whenever the playhead, play state or
 // visibility changes (often: every 0.5 s while playing).
 @property (nonatomic, copy, nullable) void (^remoteMediaStateDidChange)(void);
 // {source: "native", title, time, duration, playing, rate}, or nil when the player

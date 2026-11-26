@@ -31,60 +31,6 @@ func color(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat) -> CGColor {
 
 // MARK: - Layers
 
-// Styles: "deep" (original strong gradient), "flat" (solid color), "subtle" (gentle gradient).
-let style = ProcessInfo.processInfo.environment["NEBULA_STYLE"] ?? "deep"
-
-func drawBackground(_ ctx: CGContext, _ w: CGFloat, _ h: CGFloat, withStars: Bool) {
-    switch style {
-    case "flat":
-        // Solid indigo.
-        ctx.setFillColor(color(68, 52, 126, 1.0))
-        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
-    case "subtle":
-        // Two close indigo tones, barely noticeable diagonal shift.
-        let colors = [color(58, 44, 110, 1.0), color(78, 61, 144, 1.0)] as CFArray
-        let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!, colors: colors, locations: [0.0, 1.0])!
-        ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: h), end: CGPoint(x: w, y: 0),
-                               options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-    default:
-        // Deep indigo vertical gradient (#1B1035 -> #4B3A8C).
-        let colors = [color(27, 16, 53, 1.0), color(75, 58, 140, 1.0)] as CFArray
-        let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!, colors: colors, locations: [0.0, 1.0])!
-        ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: h), end: CGPoint(x: w * 0.3, y: 0),
-                               options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-    }
-
-    if withStars {
-        seed = 42
-        let starAlphaScale: CGFloat = (style == "flat") ? 0.55 : 1.0
-        for _ in 0..<150 {
-            let x = rnd() * w
-            let y = rnd() * h
-            let radius = (0.4 + rnd() * 1.4) * (h / 240.0)
-            let alpha = (0.25 + rnd() * 0.6) * starAlphaScale
-            ctx.setFillColor(color(255, 255, 255, alpha))
-            ctx.fillEllipse(in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
-        }
-    }
-}
-
-func drawNebula(_ ctx: CGContext, _ w: CGFloat, _ h: CGFloat) {
-    func blob(_ cx: CGFloat, _ cy: CGFloat, _ radius: CGFloat, _ c: CGColor) {
-        let clear = c.copy(alpha: 0)!
-        let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
-                                  colors: [c, clear] as CFArray, locations: [0.0, 1.0])!
-        ctx.drawRadialGradient(gradient, startCenter: CGPoint(x: cx, y: cy), startRadius: 0,
-                               endCenter: CGPoint(x: cx, y: cy), endRadius: radius, options: [])
-    }
-    if style == "flat" {
-        return // Flat look: no nebula glow at all.
-    }
-    let nebulaAlphaScale: CGFloat = (style == "subtle") ? 0.45 : 1.0
-    blob(w * 0.30, h * 0.62, h * 0.55, color(176, 106, 224, 0.40 * nebulaAlphaScale)) // magenta-purple
-    blob(w * 0.62, h * 0.35, h * 0.50, color(123, 79, 216, 0.38 * nebulaAlphaScale))  // purple
-    blob(w * 0.74, h * 0.68, h * 0.42, color(79, 106, 216, 0.32 * nebulaAlphaScale))  // blue-purple
-}
-
 func drawPlanet(_ ctx: CGContext, cx: CGFloat, cy: CGFloat, r: CGFloat) {
     let tilt = CGFloat(-18.0 * .pi / 180.0)
     let ringWidth = r * 0.14
@@ -157,8 +103,22 @@ func drawCenteredText(_ ctx: CGContext, _ text: String, fontName: String, size: 
 // MARK: - Outputs
 
 let base = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "."
-// NEBULA_ALTERNATES=1 skips the primary icon flow (see bottom of file).
-let alternatesMode = ProcessInfo.processInfo.environment["NEBULA_ALTERNATES"] != nil
+// CASIOPEA_ALTERNATES=1 skips the primary icon flow (see bottom of file).
+let alternatesMode = ProcessInfo.processInfo.environment["CASIOPEA_ALTERNATES"] != nil
+
+// The primary icon, top shelf and Remote panel mark come from Icons/logo.png
+// (5:3, the tvOS icon ratio); the theme alternates below keep the drawn planet.
+let logoURL = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("logo.png")
+let logoSource = CGImageSourceCreateWithURL(logoURL as CFURL, nil)!
+let logo = CGImageSourceCreateImageAtIndex(logoSource, 0, nil)!
+let logoW = CGFloat(logo.width), logoH = CGFloat(logo.height)
+// The logo's circle, in logo pixels from the top-left.
+let logoCircle = CGRect(x: 358, y: 16, width: 900, height: 900)
+
+func drawLogo(_ ctx: CGContext, x: CGFloat, height: CGFloat) {
+    ctx.interpolationQuality = .high
+    ctx.draw(logo, in: CGRect(x: x, y: 0, width: logoW * height / logoH, height: height))
+}
 
 struct StackSpec { let dir: String; let w: Int; let h: Int; let prefix: String; let hasGlyph: Bool }
 
@@ -170,38 +130,25 @@ let stacks = [
 for spec in (alternatesMode ? [StackSpec]() : stacks) {
     for scale in [1, 2] {
         let w = spec.w * scale, h = spec.h * scale
-        let cw = CGFloat(w), ch = CGFloat(h)
         let suffix = scale == 1 ? "" : "@2x"
 
-        // Back: gradient + star field.
+        // Back: the logo, stretched to the icon (same 5:3 ratio).
         var ctx = makeContext(w, h)
-        drawBackground(ctx, cw, ch, withStars: true)
+        ctx.interpolationQuality = .high
+        ctx.draw(logo, in: CGRect(x: 0, y: 0, width: w, height: h))
         savePNG(ctx, "\(base)/\(spec.dir)/Back.imagestacklayer/Content.imageset/\(spec.prefix)-back\(suffix).png")
 
-        // Middle: nebula glow (transparent).
-        ctx = makeContext(w, h)
-        drawNebula(ctx, cw, ch)
-        savePNG(ctx, "\(base)/\(spec.dir)/Middle.imagestacklayer/Content.imageset/\(spec.prefix)-middle\(suffix).png")
-
-        // Front: planet + ring + "WEB BROWSER" caption (transparent). Sparkles go
-        // here too when there is no dedicated Glyph layer.
-        ctx = makeContext(w, h)
-        if !spec.hasGlyph { drawSparkles(ctx, cw, ch) }
-        drawPlanet(ctx, cx: cw * 0.5, cy: ch * 0.58, r: ch * 0.195)
-        let captionSize = ch * 0.082
-        drawCenteredText(ctx, "WEB BROWSER", fontName: "HelveticaNeue-Medium", size: captionSize,
-                         centerX: cw * 0.5, y: ch * 0.175, alpha: 0.92, kern: captionSize * 0.38)
-        savePNG(ctx, "\(base)/\(spec.dir)/Front.imagestacklayer/Content.imageset/\(spec.prefix)-front\(suffix).png")
-
-        if spec.hasGlyph {
+        // The logo is a single flat image: the other layers stay transparent.
+        let layers = ["Middle", "Front"] + (spec.hasGlyph ? ["Glyph"] : [])
+        for layer in layers {
             ctx = makeContext(w, h)
-            drawSparkles(ctx, cw, ch)
-            savePNG(ctx, "\(base)/\(spec.dir)/Glyph.imagestacklayer/Content.imageset/\(spec.prefix)-glyph\(suffix).png")
+            savePNG(ctx, "\(base)/\(spec.dir)/\(layer).imagestacklayer/Content.imageset/\(spec.prefix)-\(layer.lowercased())\(suffix).png")
         }
     }
 }
 
-// Top shelf banners.
+// Top shelf banners: the logo at full height, its edge columns stretched out to
+// the banner's sides, and the name to the right of the circle.
 struct ShelfSpec { let dir: String; let w: Int; let h: Int; let prefix: String }
 let shelves = [
     ShelfSpec(dir: "Top Shelf Image.imageset", w: 1920, h: 720, prefix: "nebula-shelf"),
@@ -214,27 +161,63 @@ for spec in (alternatesMode ? [ShelfSpec]() : shelves) {
         let cw = CGFloat(w), ch = CGFloat(h)
         let suffix = scale == 1 ? "" : "@2x"
         let ctx = makeContext(w, h)
-        drawBackground(ctx, cw, ch, withStars: true)
-        drawNebula(ctx, cw, ch)
-        drawSparkles(ctx, cw, ch)
-        let planetR = ch * 0.155
-        drawPlanet(ctx, cx: cw * 0.355, cy: ch * 0.52, r: planetR)
-        let titleSize = ch * 0.205
-        drawText(ctx, "Nebula", fontName: "HelveticaNeue-Bold", size: titleSize,
-                 x: cw * 0.45, y: ch * 0.47, alpha: 1.0, kern: titleSize * 0.02)
+        ctx.interpolationQuality = .high
+
+        let k = ch / logoH
+        let circleD = logoCircle.width * k
+        let titleSize = ch * 0.19
+        let title = makeLine("Casiopea", fontName: "HelveticaNeue-Bold", size: titleSize, alpha: 1.0, kern: titleSize * 0.02)
+        let titleW = CGFloat(CTLineGetTypographicBounds(title, nil, nil, nil))
+        let gap = ch * 0.06
+        let groupX = (cw - (circleD + gap + titleW)) / 2.0
+        let logoX = groupX - logoCircle.minX * k
+        let logoDrawnW = logoW * k
+
+        let leftEdge = logo.cropping(to: CGRect(x: 2, y: 0, width: 1, height: logo.height))!
+        let rightEdge = logo.cropping(to: CGRect(x: logo.width - 3, y: 0, width: 1, height: logo.height))!
+        ctx.draw(leftEdge, in: CGRect(x: 0, y: 0, width: max(logoX, 0) + 1, height: ch))
+        ctx.draw(rightEdge, in: CGRect(x: logoX + logoDrawnW - 1, y: 0, width: cw - logoX - logoDrawnW + 1, height: ch))
+        drawLogo(ctx, x: logoX, height: ch)
+
+        let textX = groupX + circleD + gap
+        let centerY = ch - (logoCircle.midY * k)
+        ctx.textPosition = CGPoint(x: textX, y: centerY - titleSize * 0.05)
+        CTLineDraw(title, ctx)
         drawText(ctx, "WEB BROWSER", fontName: "HelveticaNeue-Medium", size: titleSize * 0.30,
-                 x: cw * 0.452, y: ch * 0.47 - titleSize * 0.52, alpha: 0.8, kern: titleSize * 0.12)
+                 x: textX + titleSize * 0.02, y: centerY - titleSize * 0.52, alpha: 0.8, kern: titleSize * 0.12)
         savePNG(ctx, "\(base)/\(spec.dir)/\(spec.prefix)\(suffix).png")
+    }
+}
+
+// Remote panel mark (header + iPhone home screen icon): the circle, square-cropped.
+if !alternatesMode {
+    let side = 360
+    let ctx = makeContext(side, side)
+    ctx.interpolationQuality = .high
+    ctx.draw(logo.cropping(to: logoCircle)!, in: CGRect(x: 0, y: 0, width: side, height: side))
+    savePNG(ctx, "\(base)/../../RemotePanel/logo.png")
+
+    // In-app mark (privacy cover): the circle alone, transparent outside its rim.
+    for scale in [1, 2] {
+        let side = 480 * scale
+        let s = CGFloat(side)
+        let ctx = makeContext(side, side)
+        ctx.interpolationQuality = .high
+        let rimRadius = s * 433.0 / logoCircle.width
+        ctx.addEllipse(in: CGRect(x: s / 2 - rimRadius, y: s / 2 - rimRadius, width: rimRadius * 2, height: rimRadius * 2))
+        ctx.clip()
+        ctx.draw(logo.cropping(to: logoCircle)!, in: CGRect(x: 0, y: 0, width: s, height: s))
+        savePNG(ctx, "\(base)/../Logo.imageset/logo\(scale == 1 ? "" : "@2x").png")
     }
 }
 print("done")
 
-// MARK: - Per-theme alternate icons (NEBULA_ALTERNATES=1)
+// MARK: - Per-theme alternate icons (CASIOPEA_ALTERNATES=1)
 // Generates one 400x240 imagestack per theme at the asset catalog root, named
 // "AppIcon-<Theme>", for use with setAlternateIconName: and the
 // ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES build setting.
 
-if ProcessInfo.processInfo.environment["NEBULA_ALTERNATES"] != nil {
+if ProcessInfo.processInfo.environment["CASIOPEA_ALTERNATES"] != nil {
     // (name, accent RGB) — must match BrowserPreferencesStore's theme table.
     let themes: [(String, CGFloat, CGFloat, CGFloat)] = [
         ("Nebula", 123, 108, 222), ("Ocean", 10, 132, 255), ("Emerald", 48, 209, 88),

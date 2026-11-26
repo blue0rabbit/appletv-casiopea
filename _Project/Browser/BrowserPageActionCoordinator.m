@@ -12,7 +12,7 @@
 @property (nonatomic) BrowserNavigationService *navigationService;
 @property (nonatomic) BrowserVideoPlaybackCoordinator *videoPlaybackCoordinator;
 @property (nonatomic) UITextField *activeEditableField;
-// Identifies the active field for Nebula Remote, plus where to commit its text.
+// Identifies the active field for Casiopea Remote, plus where to commit its text.
 @property (nonatomic, copy) NSString *activeEditableFieldID;
 @property (nonatomic) CGPoint activeEditablePoint;
 @property (nonatomic, weak) BrowserWebView *activeEditableWebView;
@@ -197,7 +197,7 @@
                 submitForm:(BOOL)submitForm {
     NSString *escapedText = [self.domInteractionService javaScriptEscapedString:text];
     NSString *submitClause = submitForm ? @"if (target.form) { target.form.submit(); }" : @"";
-    // Fire-and-forget: this runs from EditingDidEnd and from Nebula Remote, never block there.
+    // Fire-and-forget: this runs from EditingDidEnd and from Casiopea Remote, never block there.
     [self.domInteractionService dispatchEditableElementJavaScriptAtPoint:point
                                                                  webView:webView
                                                                     body:[NSString stringWithFormat:@"var v = '%@';"
