@@ -1,4 +1,5 @@
 #import "BrowserWebView.h"
+#import "BrowserFocusNavigator.h"
 
 #import <dlfcn.h>
 #import <objc/message.h>
@@ -736,7 +737,7 @@ static NSString *BrowserFakeFullscreenScript(void) {
     "})();";
 }
 
-// Nebula Remote: reports the frame's active <video> (the last one that started
+// Casiopea Remote: reports the frame's active <video> (the last one that started
 // playing, ignoring small muted loops like hover previews) to the browserMedia
 // handler, and takes play/pause/seek commands via __browserMediaCommand. Runs in
 // every frame; the native side tracks which frame owns the current video.
@@ -951,6 +952,7 @@ static void BrowserInstallYouTubeCaptureUserScript(id configuration) {
     BrowserInstallYouTubeCaptureUserScript(configuration);
     BrowserInstallUserScriptSource(configuration, BrowserFakeFullscreenScript());
     BrowserInstallUserScriptSource(configuration, BrowserMediaBridgeScript());
+    BrowserInstallUserScriptSource(configuration, [BrowserFocusNavigator engineScriptSource]);
     [self installFullscreenScriptMessageHandlerOnConfiguration:configuration];
 
     id webViewObject = ((id (*)(id, SEL))objc_msgSend)((id)webViewClass, @selector(alloc));

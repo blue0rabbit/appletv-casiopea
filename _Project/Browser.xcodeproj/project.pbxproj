@@ -11,26 +11,22 @@
 		3A2A7C1721E7805D0083CB13 /* house-outline.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C1221E7805D0083CB13 /* house-outline.png */; };
 		3A2A7C1821E7805D0083CB13 /* right-arrow-forward.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C1321E7805D0083CB13 /* right-arrow-forward.png */; };
 		3A2A7C1921E7805D0083CB13 /* refresh-button.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C1421E7805D0083CB13 /* refresh-button.png */; };
-		3A2A7C1A21E7805E0083CB13 /* maximize-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C1521E7805D0083CB13 /* maximize-2.png */; };
-		3A2A7C1C21E783D00083CB13 /* menu-button.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C1B21E783D00083CB13 /* menu-button.png */; };
 		3A2A7C1E21E7842F0083CB13 /* menu-2.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C1D21E7842E0083CB13 /* menu-2.png */; };
 		3A2A7C2021E784760083CB13 /* resize-arrows.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C1F21E784760083CB13 /* resize-arrows.png */; };
 		3A2A7C2221E790000083CB13 /* multi-tab.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C2121E790000083CB13 /* multi-tab.png */; };
 		3A2A7C2421E790000083CB13 /* plus.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C2321E790000083CB13 /* plus.png */; };
+		64EB2A74F165CDBB37B6F27B /* BrowserRemoteState.m in Sources */ = {isa = PBXBuildFile; fileRef = 52BE2AC21FA180B27E3B3F0B /* BrowserRemoteState.m */; };
+		C5F0C0DE0000000000000003 /* BrowserFocusNavigator.m in Sources */ = {isa = PBXBuildFile; fileRef = C5F0C0DE0000000000000001 /* BrowserFocusNavigator.m */; };
+		9513EDCA7E17D5897059AFE2 /* BrowserRemoteHTTP.m in Sources */ = {isa = PBXBuildFile; fileRef = FE0B87D2591E3AC1E55C65EE /* BrowserRemoteHTTP.m */; };
 		9675E1FC20855F6500A4A84A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9675E1FB20855F6500A4A84A /* Foundation.framework */; };
 		9675E1FF20857AEF00A4A84A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9675E1FE20857AEF00A4A84A /* UIKit.framework */; };
+		995152AA2C8285EB910242FF /* BrowserFavoritesStore.m in Sources */ = {isa = PBXBuildFile; fileRef = CD7A29C6462B082506A562CF /* BrowserFavoritesStore.m */; };
 		A1B49A482D67F2B3001D58A1 /* BrowserTabViewModel.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A472D67F2B3001D58A1 /* BrowserTabViewModel.m */; };
 		A1B49A4B2D67F2C3001D58A1 /* BrowserViewModel.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A4A2D67F2C3001D58A1 /* BrowserViewModel.m */; };
 		A1B49A4E2D680900001D58A1 /* BrowserNavigationService.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A4D2D680900001D58A1 /* BrowserNavigationService.m */; };
 		A1B49A552D68143D001D58A1 /* BrowserMenuCoordinator.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A542D68143D001D58A1 /* BrowserMenuCoordinator.m */; };
 		A1B49A582D6828D4001D58A1 /* BrowserSessionStore.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A572D6828D4001D58A1 /* BrowserSessionStore.m */; };
-		C8E6A7DE083EB4060700DD66 /* BrowserRemoteWebSocket.m in Sources */ = {isa = PBXBuildFile; fileRef = 65B03504A6F6F74D93CE4AD0 /* BrowserRemoteWebSocket.m */; };
-		995152AA2C8285EB910242FF /* BrowserFavoritesStore.m in Sources */ = {isa = PBXBuildFile; fileRef = CD7A29C6462B082506A562CF /* BrowserFavoritesStore.m */; };
-		64EB2A74F165CDBB37B6F27B /* BrowserRemoteState.m in Sources */ = {isa = PBXBuildFile; fileRef = 52BE2AC21FA180B27E3B3F0B /* BrowserRemoteState.m */; };
-		9513EDCA7E17D5897059AFE2 /* BrowserRemoteHTTP.m in Sources */ = {isa = PBXBuildFile; fileRef = FE0B87D2591E3AC1E55C65EE /* BrowserRemoteHTTP.m */; };
-		D76842EDA59B9661655EE177 /* BrowserRemoteServer.m in Sources */ = {isa = PBXBuildFile; fileRef = 4707E9662B9111B42516DCC4 /* BrowserRemoteServer.m */; };
 		A1B49A5B2D684000001D58A1 /* BrowserTopBarView.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A5A2D684000001D58A1 /* BrowserTopBarView.m */; };
-		A1B49A612D6A1000001D58A1 /* BrowserWKWebViewProofOfConceptViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A602D6A1000001D58A1 /* BrowserWKWebViewProofOfConceptViewController.m */; };
 		A1B49A632D6A3800001D58A1 /* BrowserWebView.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A622D6A3800001D58A1 /* BrowserWebView.m */; };
 		A1B49A682D6AD500001D58A1 /* UIApplication+BrowserSelectPressForwarding.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A672D6AD500001D58A1 /* UIApplication+BrowserSelectPressForwarding.m */; };
 		A1B49A6C2D6B1000001D58A1 /* BrowserNativeVideoPlayerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A6B2D6B1000001D58A1 /* BrowserNativeVideoPlayerViewController.m */; };
@@ -41,28 +37,36 @@
 		A1B49A892D700000001D58A1 /* BrowserPreferencesStore.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A882D700000001D58A1 /* BrowserPreferencesStore.m */; };
 		A1B49A8C2D700010001D58A1 /* BrowserTabCoordinator.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A8B2D700010001D58A1 /* BrowserTabCoordinator.m */; };
 		A1B49A8F2D700020001D58A1 /* BrowserTabOverviewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A8E2D700020001D58A1 /* BrowserTabOverviewController.m */; };
-		A1B49C032E900030001D58A1 /* BrowserFavoritesHomeController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49C022E900030001D58A1 /* BrowserFavoritesHomeController.m */; };
 		A1B49A922D700030001D58A1 /* BrowserPageActionCoordinator.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A912D700030001D58A1 /* BrowserPageActionCoordinator.m */; };
 		A1B49A952D700040001D58A1 /* BrowserRemoteInputController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A942D700040001D58A1 /* BrowserRemoteInputController.m */; };
+		A1B49C032E900030001D58A1 /* BrowserFavoritesHomeController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49C022E900030001D58A1 /* BrowserFavoritesHomeController.m */; };
+		A1B5C0FEE0000000000000A2 /* RemotePanel in Resources */ = {isa = PBXBuildFile; fileRef = A1B5C0FEE0000000000000A1 /* RemotePanel */; };
+		C5F0C0DE0000000000000005 /* FocusEngine in Resources */ = {isa = PBXBuildFile; fileRef = C5F0C0DE0000000000000004 /* FocusEngine */; };
 		B002B8671BAE420500C744AF /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = B002B8661BAE420500C744AF /* main.m */; };
 		B002B86A1BAE420500C744AF /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = B002B8691BAE420500C744AF /* AppDelegate.m */; };
 		B002B86D1BAE420500C744AF /* ViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B002B86C1BAE420500C744AF /* ViewController.m */; };
 		B002B8701BAE420500C744AF /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B002B86E1BAE420500C744AF /* Main.storyboard */; };
 		B002B8721BAE420500C744AF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B002B8711BAE420500C744AF /* Assets.xcassets */; };
-		A1B5C0FEE0000000000000A2 /* RemotePanel in Resources */ = {isa = PBXBuildFile; fileRef = A1B5C0FEE0000000000000A1 /* RemotePanel */; };
+		C8E6A7DE083EB4060700DD66 /* BrowserRemoteWebSocket.m in Sources */ = {isa = PBXBuildFile; fileRef = 65B03504A6F6F74D93CE4AD0 /* BrowserRemoteWebSocket.m */; };
+		D76842EDA59B9661655EE177 /* BrowserRemoteServer.m in Sources */ = {isa = PBXBuildFile; fileRef = 4707E9662B9111B42516DCC4 /* BrowserRemoteServer.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		230100AB7EBF2107EE6A090D /* BrowserRemoteState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteState.h; sourceTree = "<group>"; };
 		3A2A7C1121E7805D0083CB13 /* go-back-left-arrow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "go-back-left-arrow.png"; sourceTree = "<group>"; };
 		3A2A7C1221E7805D0083CB13 /* house-outline.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "house-outline.png"; sourceTree = "<group>"; };
 		3A2A7C1321E7805D0083CB13 /* right-arrow-forward.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "right-arrow-forward.png"; sourceTree = "<group>"; };
 		3A2A7C1421E7805D0083CB13 /* refresh-button.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "refresh-button.png"; sourceTree = "<group>"; };
-		3A2A7C1521E7805D0083CB13 /* maximize-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "maximize-2.png"; sourceTree = "<group>"; };
-		3A2A7C1B21E783D00083CB13 /* menu-button.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "menu-button.png"; sourceTree = "<group>"; };
 		3A2A7C1D21E7842E0083CB13 /* menu-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "menu-2.png"; sourceTree = "<group>"; };
 		3A2A7C1F21E784760083CB13 /* resize-arrows.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "resize-arrows.png"; sourceTree = "<group>"; };
 		3A2A7C2121E790000083CB13 /* multi-tab.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "multi-tab.png"; sourceTree = "<group>"; };
 		3A2A7C2321E790000083CB13 /* plus.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = plus.png; sourceTree = "<group>"; };
+		4707E9662B9111B42516DCC4 /* BrowserRemoteServer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteServer.m; sourceTree = "<group>"; };
+		52BE2AC21FA180B27E3B3F0B /* BrowserRemoteState.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteState.m; sourceTree = "<group>"; };
+		C5F0C0DE0000000000000002 /* BrowserFocusNavigator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserFocusNavigator.h; sourceTree = "<group>"; };
+		C5F0C0DE0000000000000001 /* BrowserFocusNavigator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserFocusNavigator.m; sourceTree = "<group>"; };
+		65B03504A6F6F74D93CE4AD0 /* BrowserRemoteWebSocket.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteWebSocket.m; sourceTree = "<group>"; };
+		709C5C872CA1F67372AA2167 /* BrowserRemoteServer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteServer.h; sourceTree = "<group>"; };
 		9675E1FB20855F6500A4A84A /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		9675E1FE20857AEF00A4A84A /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
 		A1B49A462D67F2B3001D58A1 /* BrowserTabViewModel.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserTabViewModel.h; sourceTree = "<group>"; };
@@ -75,19 +79,8 @@
 		A1B49A542D68143D001D58A1 /* BrowserMenuCoordinator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserMenuCoordinator.m; sourceTree = "<group>"; };
 		A1B49A562D6828D4001D58A1 /* BrowserSessionStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserSessionStore.h; sourceTree = "<group>"; };
 		A1B49A572D6828D4001D58A1 /* BrowserSessionStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserSessionStore.m; sourceTree = "<group>"; };
-		B50BAB7EFF7564763838827C /* BrowserRemoteWebSocket.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteWebSocket.h; sourceTree = "<group>"; };
-		65B03504A6F6F74D93CE4AD0 /* BrowserRemoteWebSocket.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteWebSocket.m; sourceTree = "<group>"; };
-		D016B3DDFB822BDC02328B41 /* BrowserFavoritesStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserFavoritesStore.h; sourceTree = "<group>"; };
-		CD7A29C6462B082506A562CF /* BrowserFavoritesStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserFavoritesStore.m; sourceTree = "<group>"; };
-		230100AB7EBF2107EE6A090D /* BrowserRemoteState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteState.h; sourceTree = "<group>"; };
-		52BE2AC21FA180B27E3B3F0B /* BrowserRemoteState.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteState.m; sourceTree = "<group>"; };
-		E0FF8864E9DC5C0536C1C08C /* BrowserRemoteHTTP.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteHTTP.h; sourceTree = "<group>"; };
-		FE0B87D2591E3AC1E55C65EE /* BrowserRemoteHTTP.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteHTTP.m; sourceTree = "<group>"; };
-		709C5C872CA1F67372AA2167 /* BrowserRemoteServer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteServer.h; sourceTree = "<group>"; };
-		4707E9662B9111B42516DCC4 /* BrowserRemoteServer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteServer.m; sourceTree = "<group>"; };
 		A1B49A592D684000001D58A1 /* BrowserTopBarView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserTopBarView.h; sourceTree = "<group>"; };
 		A1B49A5A2D684000001D58A1 /* BrowserTopBarView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserTopBarView.m; sourceTree = "<group>"; };
-		A1B49A602D6A1000001D58A1 /* BrowserWKWebViewProofOfConceptViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserWKWebViewProofOfConceptViewController.m; sourceTree = "<group>"; };
 		A1B49A622D6A3800001D58A1 /* BrowserWebView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserWebView.m; sourceTree = "<group>"; };
 		A1B49A642D6A3900001D58A1 /* BrowserWebView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserWebView.h; sourceTree = "<group>"; };
 		A1B49A672D6AD500001D58A1 /* UIApplication+BrowserSelectPressForwarding.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "UIApplication+BrowserSelectPressForwarding.m"; sourceTree = "<group>"; };
@@ -107,12 +100,14 @@
 		A1B49A8B2D700010001D58A1 /* BrowserTabCoordinator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserTabCoordinator.m; sourceTree = "<group>"; };
 		A1B49A8D2D700020001D58A1 /* BrowserTabOverviewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserTabOverviewController.h; sourceTree = "<group>"; };
 		A1B49A8E2D700020001D58A1 /* BrowserTabOverviewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserTabOverviewController.m; sourceTree = "<group>"; };
-		A1B49C012E900030001D58A1 /* BrowserFavoritesHomeController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserFavoritesHomeController.h; sourceTree = "<group>"; };
-		A1B49C022E900030001D58A1 /* BrowserFavoritesHomeController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserFavoritesHomeController.m; sourceTree = "<group>"; };
 		A1B49A902D700030001D58A1 /* BrowserPageActionCoordinator.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserPageActionCoordinator.h; sourceTree = "<group>"; };
 		A1B49A912D700030001D58A1 /* BrowserPageActionCoordinator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserPageActionCoordinator.m; sourceTree = "<group>"; };
 		A1B49A932D700040001D58A1 /* BrowserRemoteInputController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteInputController.h; sourceTree = "<group>"; };
 		A1B49A942D700040001D58A1 /* BrowserRemoteInputController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteInputController.m; sourceTree = "<group>"; };
+		A1B49C012E900030001D58A1 /* BrowserFavoritesHomeController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserFavoritesHomeController.h; sourceTree = "<group>"; };
+		A1B49C022E900030001D58A1 /* BrowserFavoritesHomeController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserFavoritesHomeController.m; sourceTree = "<group>"; };
+		A1B5C0FEE0000000000000A1 /* RemotePanel */ = {isa = PBXFileReference; lastKnownFileType = folder; path = RemotePanel; sourceTree = "<group>"; };
+		C5F0C0DE0000000000000004 /* FocusEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; path = FocusEngine; sourceTree = "<group>"; };
 		B002B8621BAE420500C744AF /* Browser.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Browser.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B002B8661BAE420500C744AF /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		B002B8681BAE420500C744AF /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
@@ -121,9 +116,13 @@
 		B002B86C1BAE420500C744AF /* ViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ViewController.m; sourceTree = "<group>"; };
 		B002B86F1BAE420500C744AF /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		B002B8711BAE420500C744AF /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		A1B5C0FEE0000000000000A1 /* RemotePanel */ = {isa = PBXFileReference; lastKnownFileType = folder; path = RemotePanel; sourceTree = "<group>"; };
 		B002B8731BAE420500C744AF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		B0F6B4611BAEBF9900E2F26B /* ../README.mdown */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = ../README.mdown; sourceTree = "<group>"; };
+		B0F6B4611BAEBF9900E2F26B /* ../README.md */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = net.daringfireball.markdown; path = ../README.md; sourceTree = "<group>"; };
+		B50BAB7EFF7564763838827C /* BrowserRemoteWebSocket.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteWebSocket.h; sourceTree = "<group>"; };
+		CD7A29C6462B082506A562CF /* BrowserFavoritesStore.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserFavoritesStore.m; sourceTree = "<group>"; };
+		D016B3DDFB822BDC02328B41 /* BrowserFavoritesStore.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserFavoritesStore.h; sourceTree = "<group>"; };
+		E0FF8864E9DC5C0536C1C08C /* BrowserRemoteHTTP.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteHTTP.h; sourceTree = "<group>"; };
+		FE0B87D2591E3AC1E55C65EE /* BrowserRemoteHTTP.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteHTTP.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -146,10 +145,8 @@
 				3A2A7C1F21E784760083CB13 /* resize-arrows.png */,
 				3A2A7C2121E790000083CB13 /* multi-tab.png */,
 				3A2A7C2321E790000083CB13 /* plus.png */,
-				3A2A7C1B21E783D00083CB13 /* menu-button.png */,
 				3A2A7C1121E7805D0083CB13 /* go-back-left-arrow.png */,
 				3A2A7C1221E7805D0083CB13 /* house-outline.png */,
-				3A2A7C1521E7805D0083CB13 /* maximize-2.png */,
 				3A2A7C1421E7805D0083CB13 /* refresh-button.png */,
 				3A2A7C1321E7805D0083CB13 /* right-arrow-forward.png */,
 			);
@@ -231,6 +228,8 @@
 				CD7A29C6462B082506A562CF /* BrowserFavoritesStore.m */,
 				230100AB7EBF2107EE6A090D /* BrowserRemoteState.h */,
 				52BE2AC21FA180B27E3B3F0B /* BrowserRemoteState.m */,
+				C5F0C0DE0000000000000002 /* BrowserFocusNavigator.h */,
+				C5F0C0DE0000000000000001 /* BrowserFocusNavigator.m */,
 				E0FF8864E9DC5C0536C1C08C /* BrowserRemoteHTTP.h */,
 				FE0B87D2591E3AC1E55C65EE /* BrowserRemoteHTTP.m */,
 				709C5C872CA1F67372AA2167 /* BrowserRemoteServer.h */,
@@ -255,7 +254,6 @@
 				B002B86C1BAE420500C744AF /* ViewController.m */,
 				A1B49A692D6B1000001D58A1 /* BrowserNativeVideoPlayerViewController.h */,
 				A1B49A6B2D6B1000001D58A1 /* BrowserNativeVideoPlayerViewController.m */,
-				A1B49A602D6A1000001D58A1 /* BrowserWKWebViewProofOfConceptViewController.m */,
 			);
 			name = Controllers;
 			sourceTree = "<group>";
@@ -293,7 +291,7 @@
 		B002B8591BAE420500C744AF = {
 			isa = PBXGroup;
 			children = (
-				B0F6B4611BAEBF9900E2F26B /* ../README.mdown */,
+				B0F6B4611BAEBF9900E2F26B /* ../README.md */,
 				B002B8641BAE420500C744AF /* Browser */,
 				B002B8631BAE420500C744AF /* Products */,
 				9675E1FA20855F6500A4A84A /* Frameworks */,
@@ -332,6 +330,7 @@
 				B002B86E1BAE420500C744AF /* Main.storyboard */,
 				B002B8711BAE420500C744AF /* Assets.xcassets */,
 				A1B5C0FEE0000000000000A1 /* RemotePanel */,
+				C5F0C0DE0000000000000004 /* FocusEngine */,
 				B002B8731BAE420500C744AF /* Info.plist */,
 			);
 			name = "Supporting Files";
@@ -396,18 +395,17 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3A2A7C1C21E783D00083CB13 /* menu-button.png in Resources */,
 				3A2A7C2021E784760083CB13 /* resize-arrows.png in Resources */,
 				3A2A7C2221E790000083CB13 /* multi-tab.png in Resources */,
 				3A2A7C2421E790000083CB13 /* plus.png in Resources */,
 				B002B8721BAE420500C744AF /* Assets.xcassets in Resources */,
 				A1B5C0FEE0000000000000A2 /* RemotePanel in Resources */,
+				C5F0C0DE0000000000000005 /* FocusEngine in Resources */,
 				B002B8701BAE420500C744AF /* Main.storyboard in Resources */,
 				3A2A7C1821E7805D0083CB13 /* right-arrow-forward.png in Resources */,
 				3A2A7C1E21E7842F0083CB13 /* menu-2.png in Resources */,
 				3A2A7C1621E7805D0083CB13 /* go-back-left-arrow.png in Resources */,
 				3A2A7C1921E7805D0083CB13 /* refresh-button.png in Resources */,
-				3A2A7C1A21E7805E0083CB13 /* maximize-2.png in Resources */,
 				3A2A7C1721E7805D0083CB13 /* house-outline.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -450,6 +448,7 @@
 				C8E6A7DE083EB4060700DD66 /* BrowserRemoteWebSocket.m in Sources */,
 				995152AA2C8285EB910242FF /* BrowserFavoritesStore.m in Sources */,
 				64EB2A74F165CDBB37B6F27B /* BrowserRemoteState.m in Sources */,
+				C5F0C0DE0000000000000003 /* BrowserFocusNavigator.m in Sources */,
 				9513EDCA7E17D5897059AFE2 /* BrowserRemoteHTTP.m in Sources */,
 				D76842EDA59B9661655EE177 /* BrowserRemoteServer.m in Sources */,
 				A1B49A5B2D684000001D58A1 /* BrowserTopBarView.m in Sources */,
@@ -458,7 +457,6 @@
 				A1B49A742D6C1000001D58A1 /* BrowserNativeVideoAssetLoader.m in Sources */,
 				A1B49A682D6AD500001D58A1 /* UIApplication+BrowserSelectPressForwarding.m in Sources */,
 				A1B49A632D6A3800001D58A1 /* BrowserWebView.m in Sources */,
-				A1B49A612D6A1000001D58A1 /* BrowserWKWebViewProofOfConceptViewController.m in Sources */,
 				A1B49A4B2D67F2C3001D58A1 /* BrowserViewModel.m in Sources */,
 				B002B86D1BAE420500C744AF /* ViewController.m in Sources */,
 				B002B86A1BAE420500C744AF /* AppDelegate.m in Sources */,
@@ -596,10 +594,11 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Nebula AppIcon-Ocean AppIcon-Emerald AppIcon-Sunset AppIcon-Crimson AppIcon-Rose AppIcon-Sky AppIcon-Gold AppIcon-Lavender";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 3000;
-				DEVELOPMENT_TEAM = TM7ZN7B43Z;
+				DEVELOPMENT_TEAM = CP65S83493;
 				EMBED_ASSET_PACKS_IN_PRODUCT_BUNDLE = YES;
 				ENABLE_ON_DEMAND_RESOURCES = NO;
 				FRAMEWORK_SEARCH_PATHS = "";
@@ -609,7 +608,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.orbitlabs.tvbrowser;
+				PRODUCT_BUNDLE_IDENTIFIER = app.bluerabbit.tvbrowser;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = NO;
 				TVOS_DEPLOYMENT_TARGET = 15.6;
@@ -622,10 +621,11 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Nebula AppIcon-Ocean AppIcon-Emerald AppIcon-Sunset AppIcon-Crimson AppIcon-Rose AppIcon-Sky AppIcon-Gold AppIcon-Lavender";
 				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 3000;
-				DEVELOPMENT_TEAM = TM7ZN7B43Z;
+				DEVELOPMENT_TEAM = CP65S83493;
 				EMBED_ASSET_PACKS_IN_PRODUCT_BUNDLE = YES;
 				ENABLE_ON_DEMAND_RESOURCES = NO;
 				FRAMEWORK_SEARCH_PATHS = "";
@@ -635,7 +635,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.orbitlabs.tvbrowser;
+				PRODUCT_BUNDLE_IDENTIFIER = app.bluerabbit.tvbrowser;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = NO;
 				TVOS_DEPLOYMENT_TARGET = 15.6;

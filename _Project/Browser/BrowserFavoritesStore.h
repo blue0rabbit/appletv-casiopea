@@ -10,9 +10,11 @@ typedef NS_ENUM(NSInteger, BrowserFavoritesEditResult) {
     // The favorite at the index no longer has the expected URL (edited elsewhere).
     BrowserFavoritesEditResultChanged,
     BrowserFavoritesEditResultInvalidIndex,
+    // Another entry already holds that site.
+    BrowserFavoritesEditResultDuplicate,
 };
 
-// Favorites shared by the TV menu and Nebula Remote. Persists NSUserDefaults
+// Favorites shared by the TV menu and Casiopea Remote. Persists NSUserDefaults
 // "FAVORITES" as an array of [url, title] string pairs (Foundation only).
 @interface BrowserFavoritesStore : NSObject
 
@@ -23,8 +25,10 @@ typedef NS_ENUM(NSInteger, BrowserFavoritesEditResult) {
 // Valid entries only, in stored order; each @{@"url": …, @"title": …}.
 - (NSArray<NSDictionary<NSString *, NSString *> *> *)favorites;
 
-// A blank title falls back to the URL.
-- (void)addURLString:(NSString *)URLString title:(nullable NSString *)title;
+// One entry per site (host without "www."): these are the user's streaming platforms.
+- (BOOL)containsSiteOfURLString:(NSString *)URLString;
+// A blank title falls back to the URL. NO (nothing stored) when the site is already there.
+- (BOOL)addURLString:(NSString *)URLString title:(nullable NSString *)title;
 - (BrowserFavoritesEditResult)updateAtIndex:(NSUInteger)index
                           expectedURLString:(NSString *)expectedURLString
                                       title:(NSString *)title

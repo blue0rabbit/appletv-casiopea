@@ -13,6 +13,7 @@
 #import "BrowserPreferencesStore.h"
 #import "BrowserRemoteInputController.h"
 #import "BrowserFavoritesStore.h"
+#import "BrowserFocusNavigator.h"
 #import "BrowserFavoritesHomeController.h"
 #import "BrowserNativeVideoPlayerViewController.h"
 #import "BrowserRemoteHTTP.h"
@@ -27,6 +28,8 @@
 #import "ViewController.h"
 
 static NSString * const kBrowserGlobalSelectPressEndedNotification = @"BrowserGlobalSelectPressEndedNotification";
+// Two Back presses within this interval open Settings instead of going back.
+static NSTimeInterval const kBrowserDoubleMenuPressInterval = 0.35;
 
 static UIColor *kTextColor(void) {
     if (@available(tvOS 13, *)) {
@@ -90,7 +93,7 @@ static UIColor *kTextColor(void) {
     }
 }
 
-// Nebula Remote: text typed on the phone/Mac, submitted as if Go was pressed on the TV keyboard.
+// Casiopea Remote: text typed on the phone/Mac, submitted as if Go was pressed on the TV keyboard.
 - (void)submitRemoteText:(NSString *)text {
     if (self.didCommit) {
         return;
@@ -236,7 +239,7 @@ static UIColor *kTextColor(void) {
 
     UILabel *title = [UILabel new];
     title.translatesAutoresizingMaskIntoConstraints = NO;
-    title.text = @"Support Nebula Browser";
+    title.text = @"Support Casiopea Browser";
     title.font = [UIFont boldSystemFontOfSize:46.0];
     title.textColor = UIColor.whiteColor;
     title.textAlignment = NSTextAlignmentCenter;
@@ -245,7 +248,7 @@ static UIColor *kTextColor(void) {
     UILabel *message = [UILabel new];
     message.translatesAutoresizingMaskIntoConstraints = NO;
     message.numberOfLines = 0;
-    message.text = @"Nebula Browser is free and open source. If you enjoy it, scan the code to support ongoing development and the features the community wants most. Thank you!";
+    message.text = @"Casiopea Browser is free and open source. If you enjoy it, scan the code to support ongoing development and the features the community wants most. Thank you!";
     message.font = [UIFont systemFontOfSize:28.0 weight:UIFontWeightRegular];
     message.textColor = [UIColor colorWithWhite:1.0 alpha:0.85];
     message.textAlignment = NSTextAlignmentCenter;
@@ -322,9 +325,12 @@ static UIColor *kTextColor(void) {
 @property (nonatomic) BrowserPageActionCoordinator *pageActionCoordinator;
 @property (nonatomic) BrowserPreferencesStore *preferencesStore;
 @property (nonatomic) BrowserRemoteInputController *remoteInputController;
+@property (nonatomic) BrowserFocusNavigator *focusNavigator;
+// Host whose cursor/focus preference was last applied (see applyInputModeForActivePage).
+@property (nonatomic, copy) NSString *inputModeHost;
 @property (nonatomic) BrowserSessionStore *sessionStore;
 @property (nonatomic) BrowserRemoteServer *remoteServer;
-// The "Enter URL or Search" keyboard, published to Nebula Remote while it is up.
+// The "Enter URL or Search" keyboard, published to Casiopea Remote while it is up.
 @property (nonatomic, weak) BrowserURLInputViewController *remoteAddressInputViewController;
 @property (nonatomic, copy) NSString *remoteAddressFieldID;
 // Now playing on the panel: the native player while it's up, else the active tab's <video>.
@@ -337,13 +343,17 @@ static UIColor *kTextColor(void) {
 @property (nonatomic) BrowserFavoritesHomeController *favoritesHomeController;
 // The Favorites home was requested before the view was on screen (launch); shown in viewDidAppear.
 @property (nonatomic) BOOL favoritesHomePending;
+// Launch with "On Launch: Platforms": the session loading under the grid must not close it.
+@property (nonatomic) BOOL restoringUnderPlatforms;
 @property (nonatomic) BrowserVideoPlaybackCoordinator *videoPlaybackCoordinator;
 @property (nonatomic) BrowserViewModel *viewModel;
-@property (nonatomic) BOOL displayedHintsOnLaunch;
+@property (nonatomic) BOOL checkedDonateOnLaunch;
 @property (nonatomic) BOOL scrollViewAllowBounces;
 @property (nonatomic, getter=isTopBarFocusActive) BOOL topBarFocusActive;
 // Double-back-to-exit: timestamp of the last Menu press at the root of history.
 @property (nonatomic) CFAbsoluteTime lastExitBackPressTimestamp;
+// A Back press waiting to see whether a second one makes it a double press.
+@property (nonatomic) BOOL menuPressPending;
 @property (nonatomic) UILabel *exitHintLabel;
 @property (nonatomic) UIView *privacyCoverView;
 @property (nonatomic) NSLayoutConstraint *exitHintWidthConstraint;
@@ -380,6 +390,7 @@ static UIColor *kTextColor(void) {
     self.sessionStore = [BrowserSessionStore new];
     self.menuCoordinator = [[BrowserMenuCoordinator alloc] initWithHost:self preferencesStore:self.preferencesStore];
     self.remoteInputController = [[BrowserRemoteInputController alloc] initWithHost:self rootView:self.view];
+    self.focusNavigator = [BrowserFocusNavigator new];
     [self.view addSubview:self.remoteInputController.cursorView];
     self.videoPlaybackCoordinator = [[BrowserVideoPlaybackCoordinator alloc] initWithHost:self
                                                                       domInteractionService:self.domInteractionService];
@@ -392,7 +403,6 @@ static UIColor *kTextColor(void) {
                                                               rootView:self.view
                                                             topMenuView:self.topMenuView
                                                             cursorView:self.remoteInputController.cursorView
-                                               manualScrollPanRecognizer:self.remoteInputController.manualScrollPanRecognizer
                                                            webViewDelegate:self
                                                        scrollViewAllowBounces:self.scrollViewAllowBounces];
     self.favoritesHomeController = [[BrowserFavoritesHomeController alloc] initWithHost:self];
@@ -431,30 +441,30 @@ static UIColor *kTextColor(void) {
                                                  name:UIApplicationDidBecomeActiveNotification
                                                object:nil];
 
-    // Launch page preference: "Home Page" starts fresh; otherwise restore the last session.
+    // Launch page preference: "Home Page" starts fresh; otherwise restore the last
+    // session, with "Favorites" showing the tiles over it (Menu reveals the session).
     if (self.preferencesStore.launchPageMode == 1) {
         [self.tabCoordinator startFreshLoadingHomePage];
     } else {
         [self.tabCoordinator restoreInitialStateOrCreateFirstTab];
+        if (self.preferencesStore.launchPageMode == 2) {
+            self.favoritesHomePending = YES;
+            self.restoringUnderPlatforms = YES;
+        }
     }
 }
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
     [self.tabCoordinator webViewDidAppear];
-    // Run launch promos once per process: the usage guide takes priority; if it's
-    // not showing, occasionally surface the support screen.
-    if (!self.displayedHintsOnLaunch) {
-        self.displayedHintsOnLaunch = YES;
-        if (!self.preferencesStore.dontShowHintsOnLaunch) {
-            [self showHintsAlert];
-        } else {
-            [self maybeShowDonateOnLaunch];
-        }
+    // Once per process, occasionally surface the support screen.
+    if (!self.checkedDonateOnLaunch) {
+        self.checkedDonateOnLaunch = YES;
+        [self maybeShowDonateOnLaunch];
     }
     if (self.favoritesHomePending) {
         self.favoritesHomePending = NO;
-        // The launch guide wins; Home is a press away after it.
+        // The support screen wins; Home is a press away after it.
         if (self.presentedViewController == nil) {
             [self.favoritesHomeController show];
         }
@@ -536,7 +546,7 @@ static UIColor *kTextColor(void) {
         cover.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
         cover.layer.zPosition = 100000.0;
 
-        UIImageView *logo = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"ThemePreview-Classic"] ?: nil];
+        UIImageView *logo = [[UIImageView alloc] initWithImage:[UIImage imageNamed:@"Logo"] ?: nil];
         logo.contentMode = UIViewContentModeScaleAspectFit;
         logo.translatesAutoresizingMaskIntoConstraints = NO;
         logo.alpha = 0.5;
@@ -544,7 +554,7 @@ static UIColor *kTextColor(void) {
         [NSLayoutConstraint activateConstraints:@[
             [logo.centerXAnchor constraintEqualToAnchor:cover.centerXAnchor],
             [logo.centerYAnchor constraintEqualToAnchor:cover.centerYAnchor],
-            [logo.widthAnchor constraintEqualToConstant:480.0],
+            [logo.widthAnchor constraintEqualToConstant:288.0],
             [logo.heightAnchor constraintEqualToConstant:288.0],
         ]];
         self.privacyCoverView = cover;
@@ -715,7 +725,7 @@ static UIColor *kTextColor(void) {
         }
     };
 
-    // Nebula Remote: publish the address field so the panel can type into it too.
+    // Casiopea Remote: publish the address field so the panel can type into it too.
     NSString *fieldID = [NSUUID UUID].UUIDString;
     self.remoteAddressInputViewController = inputViewController;
     self.remoteAddressFieldID = fieldID;
@@ -812,14 +822,14 @@ static UIColor *kTextColor(void) {
 - (void)showHintsAlert {
     NSString *guide =
         @"BROWSING\n"
-        @"• Double press the touch surface to switch between cursor & scroll mode.\n"
-        @"• Press the touch surface in cursor mode to click.\n"
-        @"• Back goes to the previous page. Press Back twice to exit the app.\n"
-        @"• Arrow keys scroll the page. Up at the top opens the address bar.\n"
-        @"\nARROW SHORTCUTS (double press)\n"
-        @"• Up: Tabs   • Down: Favorites   • Left: History   • Right: New Tab\n"
+        @"• Swipe or press the arrows to move between links and buttons; press the touch surface to open one.\n"
+        @"• Up past the top of the page reaches the toolbar.\n"
+        @"• Back closes a page's pop-up, then goes to the previous page. At the start of history, press Back again to exit the app.\n"
+        @"• Double press Back quickly: Settings.\n"
+        @"• Hold the touch surface: open in a new tab, add to Platforms, cursor mode (per site, too).\n"
+        @"• Cursor mode: press to click, arrows scroll, double press an arrow for Tabs / Platforms / History / New Tab. Back returns to focus.\n"
         @"\nMENUS\n"
-        @"• Play/Pause: Quick Menu (URL & search, reload, go forward, site home).\n"
+        @"• Play/Pause: plays or pauses the page's video; with no video, the Quick Menu (URL & search, reload, go forward, site home).\n"
         @"• Double tap Play/Pause: full menu. Change settings there with Left/Right.\n"
         @"• Tabs view: swipe up on a card to close that tab.\n"
         @"\nVIDEO PLAYER\n"
@@ -1038,14 +1048,35 @@ static UIColor *kTextColor(void) {
 
 - (void)browserTabCoordinatorActiveTabDidRefresh {
     [self publishRemoteState];
+    [self applyInputModeForActivePage];
+}
+
+// Entering a site applies its saved choice (cursor or focus); moving around the
+// same site keeps whatever the user switched to. In focus mode something gets
+// focused right away, and again shortly after for content that loads late.
+- (void)applyInputModeForActivePage {
+    if (self.tabOverviewController.visible || self.favoritesHomeController.visible) {
+        return; // they restore the mode they found when they close
+    }
+    BrowserWebView *webView = self.webview;
+    NSString *host = webView.request.URL.host ?: @"";
+    if (![host isEqualToString:self.inputModeHost ?: @""]) {
+        self.inputModeHost = host;
+        [self.remoteInputController setCursorModeEnabled:[self.preferencesStore prefersCursorForHost:host]];
+    }
+    if (self.remoteInputController.cursorModeEnabled || webView == nil) {
+        return;
+    }
+    [self.focusNavigator ensureFocusInWebView:webView];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (webView == self.webview && !self.remoteInputController.cursorModeEnabled) {
+            [self.focusNavigator ensureFocusInWebView:webView];
+        }
+    });
 }
 
 - (void)browserTabCoordinatorUpdateTextFontSize {
     [self updateTextFontSize];
-}
-
-- (BOOL)browserTabCoordinatorIsCursorModeEnabled {
-    return self.remoteInputController.cursorModeEnabled;
 }
 
 - (BOOL)browserTabCoordinatorShouldShowFavoritesHome {
@@ -1090,10 +1121,6 @@ static UIColor *kTextColor(void) {
     } else {
         [self.webview loadRequest:request];
     }
-}
-
-- (BOOL)browserTabCoordinatorIsTabOverviewVisible {
-    return self.tabOverviewController.visible;
 }
 
 #pragma mark - BrowserTabOverviewControllerHost
@@ -1322,7 +1349,23 @@ static UIColor *kTextColor(void) {
 - (void)browserHandleGlobalMenuPress {
     // Single deterministic entry point for Menu when nothing is presented
     // (called from the UIApplication sendEvent: interception so the press can
-    // never fall through to the system and suspend the app).
+    // never fall through to the system and suspend the app). A quick second
+    // press opens Settings, so a single press acts once that window has passed.
+    if (self.menuPressPending) {
+        self.menuPressPending = NO;
+        [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(handleSingleMenuPress) object:nil];
+        [self showAdvancedMenu];
+        return;
+    }
+    self.menuPressPending = YES;
+    [self performSelector:@selector(handleSingleMenuPress) withObject:nil afterDelay:kBrowserDoubleMenuPressInterval];
+}
+
+- (void)handleSingleMenuPress {
+    self.menuPressPending = NO;
+    if (self.presentedViewController != nil) {
+        return;
+    }
     if (self.isTopBarFocusActive) {
         [self browserRemoteInputControllerDeactivateTopBarFocus];
         return;
@@ -1331,21 +1374,51 @@ static UIColor *kTextColor(void) {
         [self browserRemoteInputControllerDismissTabOverview];
         return;
     }
-    // In scroll mode, Back returns to cursor mode instead of navigating.
-    if (!self.remoteInputController.cursorModeEnabled) {
-        [self.remoteInputController setCursorModeEnabled:YES];
+    if (self.remoteInputController.cursorModeEnabled) {
+        // A cursor picked for the moment (context menu, Casiopea Remote trackpad, a page
+        // with nothing to focus) ends with Back; on sites set to always use it, Back navigates.
+        if (![self.preferencesStore prefersCursorForHost:self.webview.request.URL.host]) {
+            [self.remoteInputController setCursorModeEnabled:NO];
+            return;
+        }
+        [self browserRemoteInputControllerHandleMenuPress];
         return;
     }
-    [self browserRemoteInputControllerHandleMenuPress];
+    // Focus mode: close the page's open overlay first, then navigate back.
+    BrowserWebView *webView = self.webview;
+    if (webView == nil) {
+        [self browserRemoteInputControllerHandleMenuPress];
+        return;
+    }
+    [self.focusNavigator dismissOverlayInWebView:webView completion:^(BOOL dismissed) {
+        if (!dismissed) {
+            [self browserRemoteInputControllerHandleMenuPress];
+        }
+    }];
 }
 
 - (void)browserRemoteInputControllerHandlePlayPausePress {
     UIAlertController *alertController = (UIAlertController *)self.presentedViewController;
     if (alertController != nil) {
         [self.presentedViewController dismissViewControllerAnimated:YES completion:nil];
-    } else {
-        [self requestURLorSearchInput];
+        return;
     }
+    // Play/Pause drives the page's video; with no video on the page it opens the address input.
+    if ([self currentRemotePageMedia] != nil) {
+        NSDictionary *response = nil;
+        [self performRemoteMediaCommand:@{@"command": @"toggle"} response:&response];
+        return;
+    }
+    BrowserWebView *webView = self.webview;
+    if (webView == nil) {
+        [self requestURLorSearchInput];
+        return;
+    }
+    [self.focusNavigator togglePlaybackInWebView:webView completion:^(BOOL handled) {
+        if (!handled && self.presentedViewController == nil) {
+            [self requestURLorSearchInput];
+        }
+    }];
 }
 
 - (void)browserRemoteInputControllerHandleAdvancedMenuPress {
@@ -1387,7 +1460,125 @@ static UIColor *kTextColor(void) {
     [self.tabCoordinator persistSession];
 }
 
-#pragma mark - Nebula Remote settings
+- (void)browserRemoteInputControllerMoveFocus:(UIPressType)direction
+                                   completion:(void (^)(BrowserFocusMoveResult))completion {
+    // While the page's video plays, Left/Right skip 10 s like the Apple TV app,
+    // unless one of the player's menus (subtitles, settings) is open.
+    [self.focusNavigator moveInDirection:direction
+                                 webView:self.webview
+                            mediaPlaying:[self pageMediaIsPlaying]
+                              completion:^(BrowserFocusMoveResult result) {
+        if (result == BrowserFocusMoveResultSkipVideo) {
+            NSDictionary *response = nil;
+            [self performRemoteMediaCommand:@{@"command": @"skip", @"delta": direction == UIPressTypeRightArrow ? @10 : @-10}
+                                   response:&response];
+            result = BrowserFocusMoveResultMoved;
+        }
+        completion(result);
+    }];
+}
+
+- (BOOL)pageMediaIsPlaying {
+    id playing = [self currentRemotePageMedia][@"playing"];
+    return [playing respondsToSelector:@selector(boolValue)] && [playing boolValue];
+}
+
+- (void)browserRemoteInputControllerActivateFocus {
+    BrowserWebView *webView = self.webview;
+    if (webView == nil) {
+        return;
+    }
+    // The click goes through the same path as a cursor click (text fields open the
+    // keyboard, videos go to the native player, target=_blank opens a tab).
+    [self.focusNavigator activationPointInWebView:webView completion:^(BOOL found, CGPoint point) {
+        if (found && webView == self.webview) {
+            [self.pageActionCoordinator handlePageSelectionAtDOMPoint:point webView:webView];
+        }
+    }];
+}
+
+- (void)browserRemoteInputControllerFocusUnavailable {
+    [self.remoteInputController setCursorModeEnabled:YES];
+    [self showToastWithText:@"Nothing to select on this page — using the cursor" width:760.0];
+}
+
+- (void)browserRemoteInputControllerCursorModeDidChange {
+    BrowserWebView *webView = self.webview;
+    if (webView == nil) {
+        return;
+    }
+    if (self.remoteInputController.cursorModeEnabled) {
+        [self.focusNavigator clearInWebView:webView];
+    } else {
+        [self.focusNavigator ensureFocusInWebView:webView];
+    }
+}
+
+- (void)browserRemoteInputControllerShowContextMenu {
+    if (self.presentedViewController != nil) {
+        return;
+    }
+    BrowserWebView *webView = self.webview;
+    if (webView != nil && !self.remoteInputController.cursorModeEnabled) {
+        [self.focusNavigator focusedLinkInWebView:webView completion:^(NSString *URLString) {
+            [self presentContextMenuWithLinkURLString:URLString];
+        }];
+    } else {
+        [self presentContextMenuWithLinkURLString:nil];
+    }
+}
+
+- (void)presentContextMenuWithLinkURLString:(NSString *)linkURLString {
+    if (self.presentedViewController != nil) {
+        return;
+    }
+    BrowserWebView *webView = self.webview;
+    NSURL *pageURL = webView.request.URL;
+    NSString *host = pageURL.host;
+    BOOL cursorMode = self.remoteInputController.cursorModeEnabled;
+    UIAlertController *menu = [UIAlertController alertControllerWithTitle:nil
+                                                                  message:nil
+                                                           preferredStyle:UIAlertControllerStyleActionSheet];
+    if (linkURLString.length > 0) {
+        [menu addAction:[UIAlertAction actionWithTitle:@"Open Link in New Tab"
+                                                 style:UIAlertActionStyleDefault
+                                               handler:^(__unused UIAlertAction *action) {
+            NSURLRequest *request = [self.navigationService requestForURLString:linkURLString];
+            if (request != nil) {
+                [self.tabCoordinator createNewTabWithRequest:request];
+            }
+        }]];
+    }
+    if (pageURL.absoluteString.length > 0) {
+        [menu addAction:[UIAlertAction actionWithTitle:@"Add Page to Platforms"
+                                                 style:UIAlertActionStyleDefault
+                                               handler:^(__unused UIAlertAction *action) {
+            BOOL added = [[BrowserFavoritesStore standardStore] addURLString:pageURL.absoluteString title:webView.title];
+            [self showToastWithText:added ? @"Added to Platforms" : @"Already in Platforms" width:420.0];
+        }]];
+    }
+    [menu addAction:[UIAlertAction actionWithTitle:cursorMode ? @"Use Focus Navigation" : @"Use Cursor"
+                                             style:UIAlertActionStyleDefault
+                                           handler:^(__unused UIAlertAction *action) {
+        [self.remoteInputController setCursorModeEnabled:!cursorMode];
+    }]];
+    if (host.length > 0) {
+        BOOL prefersCursor = [self.preferencesStore prefersCursorForHost:host];
+        NSString *title = prefersCursor
+            ? [NSString stringWithFormat:@"Use Focus Navigation on %@", host]
+            : [NSString stringWithFormat:@"Always Use Cursor on %@", host];
+        [menu addAction:[UIAlertAction actionWithTitle:title
+                                                 style:UIAlertActionStyleDefault
+                                               handler:^(__unused UIAlertAction *action) {
+            [self.preferencesStore setPrefersCursor:!prefersCursor forHost:host];
+            [self.remoteInputController setCursorModeEnabled:!prefersCursor];
+        }]];
+    }
+    [menu addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:menu animated:YES completion:nil];
+}
+
+#pragma mark - Casiopea Remote settings
 
 - (void)browserRemoteServerPreferenceDidChange {
     if (self.preferencesStore.remoteServerEnabled) {
@@ -1435,7 +1626,7 @@ static UIColor *kTextColor(void) {
     return @{
         @"x": @(aimPoint.x),
         @"y": @(aimPoint.y),
-        @"mode": self.remoteInputController.cursorModeEnabled ? @"cursor" : @"scroll",
+        @"mode": self.remoteInputController.cursorModeEnabled ? @"cursor" : @"focus",
     };
 }
 
@@ -1546,7 +1737,8 @@ static UIColor *kTextColor(void) {
         self.preferencesStore.homePageURLString = homeURLString;
     }
     if (payload[@"launch"] != nil) {
-        self.preferencesStore.launchPageMode = [payload[@"launch"] isEqualToString:@"home-page"] ? 1 : 0;
+        NSUInteger mode = [@[@"last-session", @"home-page", @"favorites"] indexOfObject:payload[@"launch"]];
+        self.preferencesStore.launchPageMode = mode != NSNotFound ? mode : 2;
     }
     if (payload[@"favorites"] != nil) {
         self.preferencesStore.favoritesHomePageEnabled = [payload[@"favorites"] boolValue];
@@ -1571,9 +1763,13 @@ static UIColor *kTextColor(void) {
                 *outResponse = @{@"error": @"no-current-page"};
                 return 400;
             }
-            [store addURLString:URLString title:self.webview.title];
-        } else {
-            [store addURLString:payload[@"url"] title:payload[@"title"]];
+            if (![store addURLString:URLString title:self.webview.title]) {
+                *outResponse = @{@"error": @"platform-exists"};
+                return 409;
+            }
+        } else if (![store addURLString:payload[@"url"] title:payload[@"title"]]) {
+            *outResponse = @{@"error": @"platform-exists"};
+            return 409;
         }
         return 200;
     }
@@ -1607,6 +1803,9 @@ static UIColor *kTextColor(void) {
         case BrowserFavoritesEditResultInvalidIndex:
             *outResponse = @{@"error": @"invalid-index"};
             return 400;
+        case BrowserFavoritesEditResultDuplicate:
+            *outResponse = @{@"error": @"platform-exists"};
+            return 409;
     }
 }
 
@@ -1732,7 +1931,7 @@ static UIColor *kTextColor(void) {
     [state updateFavorites:[[BrowserFavoritesStore standardStore] favorites]];
     [state updateHome:@{
         @"url": self.preferencesStore.homePageURLString ?: @"",
-        @"launch": self.preferencesStore.launchPageMode == 1 ? @"home-page" : @"last-session",
+        @"launch": @[@"last-session", @"home-page", @"favorites"][self.preferencesStore.launchPageMode],
         @"favorites": @(self.preferencesStore.favoritesHomePageEnabled),
     }];
 
@@ -1756,41 +1955,6 @@ static UIColor *kTextColor(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
         [self publishRemoteState];
     });
-}
-
-- (NSData *)remoteServerTouchIconPNG:(BrowserRemoteServer *)server {
-    // The planet + ring of the active theme's preview art (800x480; "WEB BROWSER" text sits
-    // below y≈360), centered on a square filled with the art's flat background color.
-    NSString *assetName = [@"ThemePreview-" stringByAppendingString:self.preferencesStore.themeName];
-    UIImage *preview = [UIImage imageNamed:assetName] ?: [UIImage imageNamed:@"ThemePreview-Nebula"];
-    if (preview.CGImage == NULL) {
-        return nil;
-    }
-    CGFloat scale = preview.scale;
-    CGRect artRect = CGRectMake(200.0, 20.0, 400.0, 330.0);
-    CGImageRef crop = CGImageCreateWithImageInRect(preview.CGImage, CGRectMake(CGRectGetMinX(artRect) * scale, CGRectGetMinY(artRect) * scale,
-                                                                               CGRectGetWidth(artRect) * scale, CGRectGetHeight(artRect) * scale));
-    CGImageRef corner = CGImageCreateWithImageInRect(preview.CGImage, CGRectMake(0.0, 0.0, 1.0, 1.0));
-    if (crop == NULL || corner == NULL) {
-        CGImageRelease(crop);
-        CGImageRelease(corner);
-        return nil;
-    }
-    UIImage *art = [UIImage imageWithCGImage:crop];
-    UIImage *background = [UIImage imageWithCGImage:corner];
-    CGImageRelease(crop);
-    CGImageRelease(corner);
-
-    CGFloat side = 180.0;
-    CGFloat artHeight = side * CGRectGetHeight(artRect) / CGRectGetWidth(artRect);
-    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
-    format.scale = 1.0;
-    format.opaque = YES;
-    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(side, side) format:format];
-    return [renderer PNGDataWithActions:^(__unused UIGraphicsImageRendererContext *context) {
-        [background drawInRect:CGRectMake(0.0, 0.0, side, side)];
-        [art drawInRect:CGRectMake(0.0, (side - artHeight) / 2.0, side, artHeight)];
-    }];
 }
 
 #pragma mark - BrowserWebViewDelegate
@@ -1842,8 +2006,9 @@ static UIColor *kTextColor(void) {
 
 - (void)webViewDidStartLoad:(id)webView {
     [self.tabCoordinator webViewDidStartLoad:webView];
-    // Something else (Nebula Remote, a redirect) navigated the tab under the Favorites home.
-    if (webView == self.webview && self.favoritesHomeController.visible) {
+    // Something else (Casiopea Remote, a redirect) navigated the tab under the Platforms
+    // grid; the session restored under it at launch doesn't count.
+    if (webView == self.webview && self.favoritesHomeController.visible && !self.restoringUnderPlatforms) {
         [self.favoritesHomeController dismiss];
     }
     // A main-frame navigation leaves the old page's video behind.
@@ -1852,6 +2017,9 @@ static UIColor *kTextColor(void) {
 
 - (void)webViewDidFinishLoad:(id)webView {
     [self.tabCoordinator webViewDidFinishLoad:webView];
+    if (webView == self.webview) {
+        self.restoringUnderPlatforms = NO;
+    }
     if (self.tabOverviewController.visible) {
         BrowserTabViewModel *tab = [self.tabCoordinator tabForWebView:webView];
         NSInteger tabIndex = tab != nil ? [self.viewModel.tabs indexOfObject:tab] : NSNotFound;
@@ -1869,6 +2037,9 @@ static UIColor *kTextColor(void) {
 }
 
 - (void)webView:(id)webView didFailLoadWithError:(NSError *)error {
+    if (webView == self.webview) {
+        self.restoringUnderPlatforms = NO;
+    }
     BrowserTabViewModel *tab = [self.tabCoordinator tabForWebView:webView];
     if (tab == nil) {
         return;

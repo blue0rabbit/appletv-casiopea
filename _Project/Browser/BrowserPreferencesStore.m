@@ -13,11 +13,11 @@ static NSString * const kThemeIndexDefaultsKey = @"ThemeIndex";
 static NSString * const kSettingsHintShownCountDefaultsKey = @"SettingsHintShownCount";
 static NSString * const kSearchEngineIndexDefaultsKey = @"SearchEngineIndex";
 static NSString * const kScalePagesToFitDefaultsKey = @"ScalePagesToFit";
-static NSString * const kDontShowHintsOnLaunchDefaultsKey = @"DontShowHintsOnLaunch";
 static NSString * const kHomepageDefaultsKey = @"homepage";
 static NSString * const kLaunchPageModeDefaultsKey = @"LaunchPageMode";
 static NSString * const kClearHistoryOnExitDefaultsKey = @"ClearHistoryOnExit";
 static NSString * const kPrivacyModeEnabledDefaultsKey = @"PrivacyModeEnabled";
+static NSString * const kCursorHostsDefaultsKey = @"CursorHosts";
 
 static NSUInteger const kDefaultTextFontSize = 100;
 static NSUInteger const kMinimumTextFontSize = 50;
@@ -245,15 +245,6 @@ static NSArray<NSDictionary<NSString *, NSString *> *> *BrowserSearchEngines(voi
     [[self defaults] synchronize];
 }
 
-- (BOOL)dontShowHintsOnLaunch {
-    return [[self defaults] boolForKey:kDontShowHintsOnLaunchDefaultsKey];
-}
-
-- (void)setDontShowHintsOnLaunch:(BOOL)dontShowHintsOnLaunch {
-    [[self defaults] setBool:dontShowHintsOnLaunch forKey:kDontShowHintsOnLaunchDefaultsKey];
-    [[self defaults] synchronize];
-}
-
 - (NSString *)homePageURLString {
     NSString *value = [[self defaults] stringForKey:kHomepageDefaultsKey];
     return value ?: @"";
@@ -266,6 +257,33 @@ static NSArray<NSDictionary<NSString *, NSString *> *> *BrowserSearchEngines(voi
 
 #pragma mark - Privacy
 
+static NSString *BrowserNormalizedHost(NSString *host) {
+    NSString *lowercaseHost = host.lowercaseString;
+    return [lowercaseHost hasPrefix:@"www."] ? [lowercaseHost substringFromIndex:4] : lowercaseHost;
+}
+
+- (BOOL)prefersCursorForHost:(NSString *)host {
+    if (host.length == 0) {
+        return NO;
+    }
+    NSArray *hosts = [[self defaults] arrayForKey:kCursorHostsDefaultsKey];
+    return [hosts containsObject:BrowserNormalizedHost(host)];
+}
+
+- (void)setPrefersCursor:(BOOL)prefersCursor forHost:(NSString *)host {
+    if (host.length == 0) {
+        return;
+    }
+    NSMutableArray *hosts = [[[self defaults] arrayForKey:kCursorHostsDefaultsKey] mutableCopy] ?: [NSMutableArray array];
+    NSString *normalizedHost = BrowserNormalizedHost(host);
+    [hosts removeObject:normalizedHost];
+    if (prefersCursor) {
+        [hosts addObject:normalizedHost];
+    }
+    [[self defaults] setObject:hosts forKey:kCursorHostsDefaultsKey];
+    [[self defaults] synchronize];
+}
+
 - (BOOL)favoritesHomePageEnabled {
     return [[self defaults] boolForKey:kFavoritesHomePageEnabledDefaultsKey];
 }
@@ -276,17 +294,22 @@ static NSArray<NSDictionary<NSString *, NSString *> *> *BrowserSearchEngines(voi
 }
 
 - (NSUInteger)launchPageMode {
-    NSInteger mode = [[self defaults] integerForKey:kLaunchPageModeDefaultsKey];
-    return (mode == 1) ? 1 : 0;
+    id storedValue = [[self defaults] objectForKey:kLaunchPageModeDefaultsKey];
+    NSInteger mode = storedValue == nil ? 2 : [storedValue integerValue];
+    return (mode >= 0 && mode <= 2) ? (NSUInteger)mode : 2;
 }
 
 - (void)setLaunchPageMode:(NSUInteger)launchPageMode {
-    [[self defaults] setInteger:(launchPageMode == 1 ? 1 : 0) forKey:kLaunchPageModeDefaultsKey];
+    [[self defaults] setInteger:(launchPageMode <= 2 ? launchPageMode : 2) forKey:kLaunchPageModeDefaultsKey];
     [[self defaults] synchronize];
 }
 
 - (NSString *)launchPageModeName {
-    return self.launchPageMode == 1 ? @"Home Page" : @"Last Session";
+    switch (self.launchPageMode) {
+        case 0: return @"Last Session";
+        case 1: return @"Home Page";
+        default: return @"Platforms";
+    }
 }
 
 - (BOOL)clearHistoryOnExit {

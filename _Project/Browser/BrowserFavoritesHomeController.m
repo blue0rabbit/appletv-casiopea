@@ -272,7 +272,7 @@ static void BrowserFavoritesHomeLoadIcon(NSString *URLString, void (^completion)
 
     UILabel *titleLabel = [UILabel new];
     titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    titleLabel.text = @"Favorites";
+    titleLabel.text = @"Platforms";
     titleLabel.textColor = UIColor.whiteColor;
     titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleTitle1];
     [panelView.contentView addSubview:titleLabel];
@@ -304,7 +304,7 @@ static void BrowserFavoritesHomeLoadIcon(NSString *URLString, void (^completion)
 
     UILabel *emptyLabel = [UILabel new];
     emptyLabel.translatesAutoresizingMaskIntoConstraints = NO;
-    emptyLabel.text = @"No favorites yet.\nAdd the current page from Settings → Favorites, or from Nebula Remote.";
+    emptyLabel.text = @"No platforms yet.\nAdd the current page from Settings → Platforms, or from Casiopea Remote.";
     emptyLabel.numberOfLines = 0;
     emptyLabel.textAlignment = NSTextAlignmentCenter;
     emptyLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.6];
@@ -358,7 +358,7 @@ static void BrowserFavoritesHomeLoadIcon(NSString *URLString, void (^completion)
         [footerLabel.heightAnchor constraintEqualToConstant:kFavoritesHomeFooterHeight],
     ]];
 
-    // Favorites edited from Nebula Remote while this is up show right away.
+    // Favorites edited from Casiopea Remote while this is up show right away.
     [[NSNotificationCenter defaultCenter] addObserver:self
                                              selector:@selector(favoritesDidChange:)
                                                  name:BrowserFavoritesStoreDidChangeNotification
@@ -384,7 +384,7 @@ static void BrowserFavoritesHomeLoadIcon(NSString *URLString, void (^completion)
 - (void)updateLabels {
     NSUInteger count = self.favorites.count;
     self.emptyLabel.hidden = count > 0;
-    self.subtitleLabel.text = count == 1 ? @"1 favorite" : [NSString stringWithFormat:@"%lu favorites", (unsigned long)count];
+    self.subtitleLabel.text = count == 1 ? @"1 platform" : [NSString stringWithFormat:@"%lu platforms", (unsigned long)count];
     self.footerLabel.text = count > 0 ? @"Select: Open   Play/Pause: Open in New Tab   Menu: Close" : @"Menu: Close";
 }
 

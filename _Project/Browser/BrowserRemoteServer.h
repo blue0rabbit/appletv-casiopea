@@ -30,13 +30,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)remoteServerTrackpadDoubleClick:(BrowserRemoteServer *)server;
 // GET /api/cursor: {x, y, mode} for diagnostics/tests.
 - (NSDictionary *)remoteServerCursorState:(BrowserRemoteServer *)server;
-// PNG for the iOS home-screen icon (GET /apple-touch-icon.png); nil answers 404.
-- (nullable NSData *)remoteServerTouchIconPNG:(BrowserRemoteServer *)server;
 
 @end
 
-// Nebula Remote: a small HTTP server on the local network so an iPhone or Mac
-// browser can type into Nebula. Runs only while the app is active.
+// Casiopea Remote: a small HTTP server on the local network so an iPhone or Mac
+// browser can type into Casiopea. Runs only while the app is active.
 @interface BrowserRemoteServer : NSObject
 
 @property (nonatomic, weak, nullable) id<BrowserRemoteServerDelegate> delegate;

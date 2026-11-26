@@ -210,6 +210,7 @@ static const char * const kBrowserRemotePorts[] = {"8080", "8081", "8082"};
         @"/app.css": @"GET",
         @"/app.js": @"GET",
         @"/apple-touch-icon.png": @"GET",
+        @"/logo.png": @"GET",
         @"/api/trackpad": @"GET",
         @"/api/cursor": @"GET",
         @"/api/state": @"GET",
@@ -248,6 +249,8 @@ static const char * const kBrowserRemotePorts[] = {"8080", "8081", "8082"};
         @"/": @[@"index", @"html", @"text/html; charset=utf-8"],
         @"/app.css": @[@"app", @"css", @"text/css; charset=utf-8"],
         @"/app.js": @[@"app", @"js", @"application/javascript; charset=utf-8"],
+        @"/logo.png": @[@"logo", @"png", @"image/png"],
+        @"/apple-touch-icon.png": @[@"logo", @"png", @"image/png"],
     };
     if ([request.path isEqualToString:@"/api/trackpad"]) {
         [self upgradeTrackpadClient:client request:request];
@@ -267,13 +270,6 @@ static const char * const kBrowserRemotePorts[] = {"8080", "8081", "8082"};
         [self finish:client data:contents != nil
             ? BrowserRemoteResponseData(200, staticFile[2], contents)
             : BrowserRemoteJSONResponseData(404, @{@"error": @"not-found"})];
-    } else if ([request.path isEqualToString:@"/apple-touch-icon.png"]) {
-        [self onMain:client respond:^NSData *{
-            NSData *PNG = [self.delegate remoteServerTouchIconPNG:self];
-            return PNG != nil
-                ? BrowserRemoteResponseData(200, @"image/png", PNG)
-                : BrowserRemoteJSONResponseData(404, @{@"error": @"not-found"});
-        }];
     } else if ([request.path isEqualToString:@"/api/state"]) {
         NSUInteger seenVersion = (NSUInteger)MAX(0, [request.query[@"v"] integerValue]);
         [self handleStateRequestWithSeenVersion:seenVersion client:client];

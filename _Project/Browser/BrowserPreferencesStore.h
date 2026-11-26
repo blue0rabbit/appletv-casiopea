@@ -21,7 +21,7 @@ NS_ASSUME_NONNULL_BEGIN
 // Double-pressing the arrow keys triggers shortcuts (tabs/history/favorites/new
 // tab). Defaults to YES.
 @property (nonatomic) BOOL arrowDoubleTapShortcutsEnabled;
-// Nebula Remote HTTP server (type from iPhone/Mac). Default YES.
+// Casiopea Remote HTTP server (type from iPhone/Mac). Default YES.
 @property (nonatomic) BOOL remoteServerEnabled;
 // How many times the "Settings is in the Quick Menu" tip has been shown while
 // the top bar is hidden (capped at 3 — see ViewController).
@@ -36,20 +36,25 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) NSString *searchEngineName;
 @property (nonatomic, readonly) NSString *searchQueryURLFormat;
 @property (nonatomic) BOOL scalePagesToFit;
-@property (nonatomic) BOOL dontShowHintsOnLaunch;
 @property (nonatomic, copy) NSString *homePageURLString;
 // Home (Go To Home Page, new tabs, launch on Home Page) shows the Favorites grid
 // instead of loading homePageURLString. Default NO.
 @property (nonatomic) BOOL favoritesHomePageEnabled;
 
 // Privacy.
-// What to show on launch: 0 = restore last session (default), 1 = home page.
+// What to show on launch: 0 = restore last session, 1 = home page, 2 = the
+// Favorites tiles over the restored session (default).
 @property (nonatomic) NSUInteger launchPageMode;
 @property (nonatomic, readonly) NSString *launchPageModeName;
 // Clear browsing history when the app is backgrounded/closed. Default NO.
 @property (nonatomic) BOOL clearHistoryOnExit;
 // Privacy mode: hide page content in the tvOS app switcher snapshot. Default NO.
 @property (nonatomic) BOOL privacyModeEnabled;
+
+// Sites where the remote drives a cursor instead of focus navigation (hosts,
+// "www." stripped). Empty by default: focus everywhere.
+- (BOOL)prefersCursorForHost:(nullable NSString *)host;
+- (void)setPrefersCursor:(BOOL)prefersCursor forHost:(NSString *)host;
 
 - (void)ensureUserAgentConsistency;
 

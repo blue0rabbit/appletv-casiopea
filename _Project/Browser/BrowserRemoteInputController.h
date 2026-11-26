@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+#import "BrowserFocusNavigator.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -18,7 +19,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)browserRemoteInputControllerHandleTabOverviewAlternateAction;
 - (void)browserRemoteInputControllerHandlePrimaryAction;
 // Double-tap on a video: fullscreen it. Completion (main queue) gets YES if a video was
-// found at the cursor (so the caller skips the cursor/scroll mode toggle).
+// found at the cursor (so the caller skips the switch to focus mode).
 - (void)browserRemoteInputControllerFullscreenVideoAtCursorWithCompletion:(void (^)(BOOL found))completion;
 - (void)browserRemoteInputControllerShowTabOverview;
 - (void)browserRemoteInputControllerShowHistory;
@@ -32,14 +33,24 @@ NS_ASSUME_NONNULL_BEGIN
                                                  completion:(void (^)(NSString *state))completion;
 - (void)browserRemoteInputControllerSetWebInteractionEnabled:(BOOL)enabled;
 - (void)browserRemoteInputControllerPersistSession;
+// Focus mode (cursor mode off): the page's focus engine drives the remote.
+- (void)browserRemoteInputControllerMoveFocus:(UIPressType)direction
+                                   completion:(void (^)(BrowserFocusMoveResult result))completion;
+- (void)browserRemoteInputControllerActivateFocus;
+// The page has nothing to focus: fall back to the cursor.
+- (void)browserRemoteInputControllerFocusUnavailable;
+// Long press on Select, in either mode.
+- (void)browserRemoteInputControllerShowContextMenu;
+- (void)browserRemoteInputControllerCursorModeDidChange;
 
 @end
 
 @interface BrowserRemoteInputController : NSObject
 
 @property (nonatomic, readonly) UIImageView *cursorView;
-@property (nonatomic, readonly) UIPanGestureRecognizer *manualScrollPanRecognizer;
 @property (nonatomic, readonly) UITapGestureRecognizer *playPauseDoubleTapRecognizer;
+// Cursor mode moves a pointer with the touch surface; off, the remote drives
+// tvOS-style focus navigation on the page (the default).
 @property (nonatomic, readonly, getter=isCursorModeEnabled) BOOL cursorModeEnabled;
 
 - (instancetype)initWithHost:(id<BrowserRemoteInputControllerHost>)host
@@ -60,7 +71,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)setCursorModeEnabled:(BOOL)cursorModeEnabled;
 - (void)refreshInteractionState;
 
-// Nebula Remote trackpad (main thread). Move and click turn cursor mode on if needed.
+// Casiopea Remote trackpad (main thread). Move and click turn cursor mode on if needed.
 - (void)remoteMoveCursorBy:(CGPoint)delta;
 - (void)remoteScrollBy:(CGPoint)delta;
 - (void)remoteClick;

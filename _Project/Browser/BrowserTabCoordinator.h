@@ -16,8 +16,6 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)browserTabCoordinatorPresentViewController:(UIViewController *)viewController;
 - (void)browserTabCoordinatorShowTabOverview;
 - (void)browserTabCoordinatorUpdateTextFontSize;
-- (BOOL)browserTabCoordinatorIsCursorModeEnabled;
-- (BOOL)browserTabCoordinatorIsTabOverviewVisible;
 // The active tab's URL/title UI was refreshed (load finished, tab switched).
 - (void)browserTabCoordinatorActiveTabDidRefresh;
 // "Favorites as Home Page": the active tab's home load shows the Favorites grid instead.
@@ -42,7 +40,6 @@ NS_ASSUME_NONNULL_BEGIN
                     rootView:(UIView *)rootView
                   topMenuView:(BrowserTopBarView *)topMenuView
                   cursorView:(UIImageView *)cursorView
-     manualScrollPanRecognizer:(UIPanGestureRecognizer *)manualScrollPanRecognizer
              webViewDelegate:(id)webViewDelegate
          scrollViewAllowBounces:(BOOL)scrollViewAllowBounces NS_DESIGNATED_INITIALIZER;
 

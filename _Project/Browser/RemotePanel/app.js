@@ -1,5 +1,5 @@
 'use strict';
-// Nebula Remote panel. All page/tab/favorite text goes through textContent, never innerHTML.
+// Casiopea Remote panel. All page/tab/favorite text goes through textContent, never innerHTML.
 
 // Admin actions turned on so far; their buttons stay disabled until listed here.
 var ENABLED_ACTIONS = ['tabs/switch', 'tabs/close', 'tabs/new',
@@ -58,6 +58,7 @@ var ERROR_TEXT = {
   'tab-not-found': 'That tab no longer exists on the TV',
   'max-tabs': 'The TV already has the maximum number of tabs',
   'favorite-changed': 'Changed on the TV, refreshed',
+  'platform-exists': 'That site is already in Platforms',
   'invalid-url': 'Invalid URL (use http:// or https://)',
   'invalid-index': 'Invalid position',
   'invalid-launch': 'Invalid option',
@@ -228,7 +229,7 @@ function renderFavorites() {
   renderedFavorites = json;
   var list = $('favList');
   list.textContent = '';
-  if (!favorites.length) { list.appendChild(el('li', 'empty', 'No favorites yet')); return; }
+  if (!favorites.length) { list.appendChild(el('li', 'empty', 'No platforms yet')); return; }
   var canMove = ENABLED_ACTIONS.indexOf('favorites/move') >= 0;
   favorites.forEach(function (favorite, index) {
     var item = el('li');
@@ -362,7 +363,7 @@ function padCancelClick() { clearTimeout(pad.clickTimer); pad.clickTimer = null;
 
 function padLocked() { return document.pointerLockElement === $('pad'); }
 
-// When the TV asks for text, give the mouse back so the "Nebula pide" field can be
+// When the TV asks for text, give the mouse back so the "Casiopea pide" field can be
 // typed into; sending it (a user gesture, which pointer lock requires) recaptures it.
 function padRelease() {
   if (padLocked()) { pad.relockAfterField = true; document.exitPointerLock(); }

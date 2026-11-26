@@ -24,6 +24,11 @@ static UIImage *BrowserPointerCursor(void) {
 // this amount so the visual hotspot stays anchored; cursorAimPoint compensates.
 static CGFloat const kBrowserPointerHotspotOffsetX = 14.0;
 
+// Focus mode: touch-surface travel (in root view points) that counts as one
+// swipe step, and how long Select must be held to open the context menu.
+static CGFloat const kBrowserFocusSwipeStep = 220.0;
+static NSTimeInterval const kBrowserSelectLongPressDuration = 0.6;
+
 static NSString *BrowserPressTypeString(UIPressType type) {
     switch (type) {
         case UIPressTypeMenu: return @"Menu";
@@ -53,18 +58,15 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
 @property (nonatomic, weak) id<BrowserRemoteInputControllerHost> host;
 @property (nonatomic, weak) UIView *rootView;
 @property (nonatomic, readwrite) UIImageView *cursorView;
-@property (nonatomic, readwrite) UIPanGestureRecognizer *manualScrollPanRecognizer;
 @property (nonatomic, readwrite) UITapGestureRecognizer *playPauseDoubleTapRecognizer;
 @property (nonatomic, readwrite, getter=isCursorModeEnabled) BOOL cursorModeEnabled;
 @property (nonatomic) CGPoint lastTouchLocation;
-@property (nonatomic) CADisplayLink *manualScrollDisplayLink;
-@property (nonatomic) CGPoint manualScrollVelocity;
-@property (nonatomic) CFTimeInterval manualScrollLastTimestamp;
-@property (nonatomic) CFTimeInterval manualScrollLastMovementTimestamp;
 @property (nonatomic) CFTimeInterval lastDirectSelectPressTimestamp;
 @property (nonatomic) CFTimeInterval lastSelectPressTimestamp;
 @property (nonatomic) BOOL awaitingSecondSelectPress;
 @property (nonatomic) BOOL cursorShowingPointer;
+// Set when a held Select opened the context menu: its release must not click.
+@property (nonatomic) BOOL selectLongPressFired;
 // Arrow buttons: single press scrolls the page, double press triggers shortcuts
 // (up=tabs, left=history, down=favorites, right=new tab).
 @property (nonatomic) UIPressType lastArrowPressType;
@@ -89,7 +91,7 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
         _host = host;
         _rootView = rootView;
         _lastTouchLocation = CGPointMake(-1, -1);
-        _cursorModeEnabled = YES;
+        _cursorModeEnabled = NO;
 
         _cursorView = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, 64, 64)];
         _cursorView.center = CGPointMake(CGRectGetMidX([UIScreen mainScreen].bounds), CGRectGetMidY([UIScreen mainScreen].bounds));
@@ -99,12 +101,6 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
         _playPauseDoubleTapRecognizer.numberOfTapsRequired = 2;
         _playPauseDoubleTapRecognizer.allowedPressTypes = @[@(UIPressTypePlayPause)];
         [rootView addGestureRecognizer:_playPauseDoubleTapRecognizer];
-
-        _manualScrollPanRecognizer = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handleManualScrollPan:)];
-        _manualScrollPanRecognizer.allowedTouchTypes = @[ @(UITouchTypeIndirect) ];
-        _manualScrollPanRecognizer.cancelsTouchesInView = NO;
-        _manualScrollPanRecognizer.enabled = NO;
-        [rootView addGestureRecognizer:_manualScrollPanRecognizer];
     }
     return self;
 }
@@ -113,22 +109,22 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
     BOOL wasCursorModeEnabled = self.cursorModeEnabled;
     _cursorModeEnabled = cursorModeEnabled;
     self.lastTouchLocation = CGPointMake(-1, -1);
-    [self stopManualScrollInertia];
     [self refreshInteractionState];
     if (!wasCursorModeEnabled && cursorModeEnabled) {
         [self.host browserRemoteInputControllerPersistSession];
     }
+    if (wasCursorModeEnabled != cursorModeEnabled) {
+        [self.host browserRemoteInputControllerCursorModeDidChange];
+    }
 }
 
 - (void)refreshInteractionState {
+    // The web view never takes input directly: cursor mode clicks through the DOM
+    // and focus mode drives the page's focus engine, both from these handlers.
     UIScrollView *scrollView = [self.host browserRemoteInputControllerActiveScrollView];
     BOOL topBarFocusActive = [self.host browserRemoteInputControllerTopBarFocusActive];
-    BOOL shouldAllowWebInteraction = !self.cursorModeEnabled &&
-        ![self.host browserRemoteInputControllerTabOverviewVisible] &&
-        !topBarFocusActive;
-    scrollView.scrollEnabled = shouldAllowWebInteraction;
-    self.manualScrollPanRecognizer.enabled = shouldAllowWebInteraction;
-    [self.host browserRemoteInputControllerSetWebInteractionEnabled:shouldAllowWebInteraction];
+    scrollView.scrollEnabled = NO;
+    [self.host browserRemoteInputControllerSetWebInteractionEnabled:NO];
     self.cursorView.hidden = !self.cursorModeEnabled ||
         [self.host browserRemoteInputControllerTabOverviewVisible] ||
         topBarFocusActive;
@@ -154,55 +150,6 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
     return !CGPointEqualToPoint(contentOffset, nextOffset);
 }
 
-- (void)stopManualScrollInertia {
-    [self.manualScrollDisplayLink invalidate];
-    self.manualScrollDisplayLink = nil;
-    self.manualScrollVelocity = CGPointZero;
-    self.manualScrollLastTimestamp = 0;
-    self.manualScrollLastMovementTimestamp = 0;
-}
-
-- (void)startManualScrollInertiaWithVelocity:(CGPoint)velocity {
-    [self stopManualScrollInertia];
-    if (fabs(velocity.x) < 25.0 && fabs(velocity.y) < 25.0) {
-        return;
-    }
-
-    self.manualScrollVelocity = velocity;
-    self.manualScrollLastTimestamp = 0;
-    self.manualScrollDisplayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(handleManualScrollDisplayLink:)];
-    [self.manualScrollDisplayLink addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
-}
-
-- (void)handleManualScrollDisplayLink:(CADisplayLink *)displayLink {
-    if (self.cursorModeEnabled ||
-        [self.host browserRemoteInputControllerTabOverviewVisible] ||
-        [self.host browserRemoteInputControllerTopBarFocusActive]) {
-        [self stopManualScrollInertia];
-        return;
-    }
-
-    if (self.manualScrollLastTimestamp <= 0) {
-        self.manualScrollLastTimestamp = displayLink.timestamp;
-        return;
-    }
-
-    CFTimeInterval deltaTime = displayLink.timestamp - self.manualScrollLastTimestamp;
-    self.manualScrollLastTimestamp = displayLink.timestamp;
-
-    CGPoint step = CGPointMake(self.manualScrollVelocity.x * deltaTime, self.manualScrollVelocity.y * deltaTime);
-    BOOL didMove = [self applyManualScrollDelta:step];
-
-    CGFloat decay = pow(0.92, deltaTime * 60.0);
-    self.manualScrollVelocity = CGPointMake(self.manualScrollVelocity.x * decay, self.manualScrollVelocity.y * decay);
-
-    if (!didMove ||
-        (fabs(self.manualScrollVelocity.x) < 10.0 && fabs(self.manualScrollVelocity.y) < 10.0)) {
-        [self stopManualScrollInertia];
-        [self.host browserRemoteInputControllerPersistSession];
-    }
-}
-
 - (void)handleGlobalSelectPressEndedNotification {
     if ([self.host browserRemoteInputControllerPresentedViewController] != nil) {
         return;
@@ -216,6 +163,10 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
         return;
     }
 
+    if (!self.cursorModeEnabled) {
+        [self.host browserRemoteInputControllerActivateFocus];
+        return;
+    }
     [self handleSelectPressEnded];
 }
 
@@ -249,7 +200,7 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
         self.cursorFrozenForClick = NO;
         [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(handleDeferredSelectPressAction) object:nil];
         if (![self.host browserRemoteInputControllerTabOverviewVisible]) {
-            // Double-tap on a video fullscreens it; elsewhere it toggles cursor/scroll mode.
+            // Double-tap on a video fullscreens it; elsewhere it switches to focus mode.
             __weak typeof(self) weakSelf = self;
             [self.host browserRemoteInputControllerFullscreenVideoAtCursorWithCompletion:^(BOOL found) {
                 __strong typeof(weakSelf) strongSelf = weakSelf;
@@ -282,40 +233,6 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
     [self.host browserRemoteInputControllerHandleAdvancedMenuPress];
 }
 
-- (void)handleManualScrollPan:(UIPanGestureRecognizer *)gestureRecognizer {
-    if (self.cursorModeEnabled ||
-        [self.host browserRemoteInputControllerTabOverviewVisible] ||
-        [self.host browserRemoteInputControllerTopBarFocusActive]) {
-        return;
-    }
-
-    if (gestureRecognizer.state == UIGestureRecognizerStateBegan) {
-        [self stopManualScrollInertia];
-    }
-
-    CGPoint translation = [gestureRecognizer translationInView:self.rootView];
-    if (!CGPointEqualToPoint(translation, CGPointZero)) {
-        [self applyManualScrollDelta:CGPointMake(-translation.x, -translation.y)];
-        [gestureRecognizer setTranslation:CGPointZero inView:self.rootView];
-        self.manualScrollLastMovementTimestamp = CACurrentMediaTime();
-    }
-
-    if (gestureRecognizer.state == UIGestureRecognizerStateEnded) {
-        CFTimeInterval timeSinceLastMovement = CACurrentMediaTime() - self.manualScrollLastMovementTimestamp;
-        CGPoint velocity = [gestureRecognizer velocityInView:self.rootView];
-        if (timeSinceLastMovement < 0.08) {
-            [self startManualScrollInertiaWithVelocity:CGPointMake(-velocity.x, -velocity.y)];
-        } else {
-            [self stopManualScrollInertia];
-        }
-        [self.host browserRemoteInputControllerPersistSession];
-    } else if (gestureRecognizer.state == UIGestureRecognizerStateCancelled ||
-               gestureRecognizer.state == UIGestureRecognizerStateFailed) {
-        [self stopManualScrollInertia];
-        [self.host browserRemoteInputControllerPersistSession];
-    }
-}
-
 - (void)handlePressesBegan:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event {
     UIPress *press = presses.anyObject;
     if (press != nil && (press.type == UIPressTypeMenu || press.type == UIPressTypePlayPause || press.type == UIPressTypeSelect)) {
@@ -323,6 +240,14 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
               BrowserPressTypeString(press.type),
               BrowserPressPhaseString(press.phase),
               [self.host browserRemoteInputControllerPresentedViewController] == nil ? @"(nil)" : NSStringFromClass([[self.host browserRemoteInputControllerPresentedViewController] class]));
+    }
+    if (press != nil && press.type == UIPressTypeSelect &&
+        [self.host browserRemoteInputControllerPresentedViewController] == nil &&
+        ![self.host browserRemoteInputControllerTopBarFocusActive] &&
+        ![self.host browserRemoteInputControllerTabOverviewVisible]) {
+        self.selectLongPressFired = NO;
+        [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(handleSelectLongPress) object:nil];
+        [self performSelector:@selector(handleSelectLongPress) withObject:nil afterDelay:kBrowserSelectLongPressDuration];
     }
     if (press != nil && press.type == UIPressTypeSelect &&
         self.cursorModeEnabled &&
@@ -337,11 +262,31 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
     (void)event;
 }
 
+- (void)handleSelectLongPress {
+    if ([self.host browserRemoteInputControllerPresentedViewController] != nil ||
+        [self.host browserRemoteInputControllerTopBarFocusActive]) {
+        return;
+    }
+    self.selectLongPressFired = YES;
+    self.cursorFrozenForClick = NO;
+    [self.host browserRemoteInputControllerShowContextMenu];
+}
+
 - (BOOL)handlePressesEnded:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event {
     (void)event;
     UIPress *press = presses.anyObject;
     if (press == nil) {
         return NO;
+    }
+
+    if (press.type == UIPressTypeSelect) {
+        [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(handleSelectLongPress) object:nil];
+        if (self.selectLongPressFired) {
+            // The hold already opened the context menu; the release must not click.
+            self.selectLongPressFired = NO;
+            self.lastDirectSelectPressTimestamp = CACurrentMediaTime();
+            return YES;
+        }
     }
 
     if (press.type == UIPressTypeMenu || press.type == UIPressTypePlayPause || press.type == UIPressTypeSelect) {
@@ -388,17 +333,17 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
         return YES;
     }
 
-    // In scroll mode, Select returns to cursor mode instead of clicking. (Menu is
-    // handled globally before reaching here.) A modal or the tab overview, which
-    // also disable cursor mode, are handled above so they're excluded here.
+    // Focus mode: Select clicks the focused element right away (no double-press
+    // wait). A modal or the tab overview, which also turn cursor mode off, are
+    // handled above so they're excluded here.
     if (press.type == UIPressTypeSelect &&
         presentedViewController == nil &&
         !self.cursorModeEnabled &&
         ![self.host browserRemoteInputControllerTabOverviewVisible]) {
         // Stamp the timestamp so the global select notification's dedup window
-        // suppresses the duplicate handling (which would otherwise click a link).
+        // suppresses the duplicate handling (which would click twice).
         self.lastDirectSelectPressTimestamp = CACurrentMediaTime();
-        [self setCursorModeEnabled:YES];
+        [self.host browserRemoteInputControllerActivateFocus];
         return YES;
     }
 
@@ -424,6 +369,12 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
     // No scroll/shortcuts with ANY modal up (incl. alerts like Favorites/History,
     // which the earlier presented-VC block deliberately lets through): the arrows
     // must keep driving focus inside the modal.
+    if (isArrowPress && presentedViewController == nil &&
+        ![self.host browserRemoteInputControllerTabOverviewVisible] &&
+        !self.cursorModeEnabled) {
+        [self moveFocus:press.type];
+        return YES;
+    }
     if (isArrowPress && presentedViewController == nil &&
         ![self.host browserRemoteInputControllerTabOverviewVisible]) {
         CFTimeInterval now = CACurrentMediaTime();
@@ -459,7 +410,6 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
         }
 
         // Single press: scroll the page by half a viewport.
-        [self stopManualScrollInertia];
         UIScrollView *scrollView = [self.host browserRemoteInputControllerActiveScrollView];
         CGFloat verticalStep = scrollView != nil ? CGRectGetHeight(scrollView.bounds) * 0.5 : 400.0;
         CGFloat horizontalStep = scrollView != nil ? CGRectGetWidth(scrollView.bounds) * 0.5 : 400.0;
@@ -512,6 +462,42 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
     [self.host browserRemoteInputControllerActivateTopBarFocus];
 }
 
+// Up past the top of the page reaches the browser's top bar, like a tvOS tab bar.
+- (void)moveFocus:(UIPressType)direction {
+    __weak typeof(self) weakSelf = self;
+    [self.host browserRemoteInputControllerMoveFocus:direction completion:^(BrowserFocusMoveResult result) {
+        __strong typeof(weakSelf) strongSelf = weakSelf;
+        if (strongSelf == nil || strongSelf.cursorModeEnabled) {
+            return;
+        }
+        if (result == BrowserFocusMoveResultEdge && direction == UIPressTypeUpArrow &&
+            [strongSelf.host browserRemoteInputControllerCanActivateTopBarFocus]) {
+            [strongSelf.host browserRemoteInputControllerActivateTopBarFocus];
+        } else if (result == BrowserFocusMoveResultEmpty) {
+            [strongSelf.host browserRemoteInputControllerFocusUnavailable];
+        }
+    }];
+}
+
+// Focus mode: every kBrowserFocusSwipeStep of travel along the dominant axis is
+// one move, so a long swipe walks several items.
+- (void)handleFocusSwipeToLocation:(CGPoint)location {
+    if (self.lastTouchLocation.x == -1 && self.lastTouchLocation.y == -1) {
+        self.lastTouchLocation = location;
+        return;
+    }
+    CGFloat dx = location.x - self.lastTouchLocation.x;
+    CGFloat dy = location.y - self.lastTouchLocation.y;
+    if (MAX(fabs(dx), fabs(dy)) < kBrowserFocusSwipeStep) {
+        return;
+    }
+    self.lastTouchLocation = location;
+    UIPressType direction = fabs(dx) > fabs(dy)
+        ? (dx > 0 ? UIPressTypeRightArrow : UIPressTypeLeftArrow)
+        : (dy > 0 ? UIPressTypeDownArrow : UIPressTypeUpArrow);
+    [self moveFocus:direction];
+}
+
 - (BOOL)handleTouchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     (void)touches;
     (void)event;
@@ -521,7 +507,7 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
     if ([self.host browserRemoteInputControllerTabOverviewVisible]) {
         return NO;
     }
-    if (!self.cursorModeEnabled) {
+    if ([self.host browserRemoteInputControllerPresentedViewController] != nil && !self.cursorModeEnabled) {
         return NO;
     }
     self.lastTouchLocation = CGPointMake(-1, -1);
@@ -537,7 +523,14 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
         return NO;
     }
     if (!self.cursorModeEnabled) {
-        return NO;
+        if ([self.host browserRemoteInputControllerPresentedViewController] != nil) {
+            return NO;
+        }
+        UITouch *touch = touches.anyObject;
+        if (touch != nil) {
+            [self handleFocusSwipeToLocation:[touch locationInView:self.rootView]];
+        }
+        return YES;
     }
 
     for (UITouch *touch in touches) {
@@ -640,7 +633,7 @@ static NSString *BrowserPressPhaseString(UIPressPhase phase) {
     self.cursorView.frame = rect;
 }
 
-#pragma mark - Nebula Remote trackpad
+#pragma mark - Casiopea Remote trackpad
 
 // Same gates as the Siri Remote: nothing reaches the page while the top bar has focus,
 // the tab overview is up, or something (keyboard, alert, menu) is presented over it.

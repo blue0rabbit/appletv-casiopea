@@ -680,8 +680,8 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
 - (void)showAdvancedMenu {
     NSString *version = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"];
     NSString *menuTitle = [self stringHasVisibleContent:version]
-        ? [NSString stringWithFormat:@"Nebula Browser %@", version]
-        : @"Nebula Browser";
+        ? [NSString stringWithFormat:@"Casiopea Browser %@", version]
+        : @"Casiopea Browser";
     BrowserAdvancedMenuViewController *menuViewController = [[BrowserAdvancedMenuViewController alloc] initWithTitle:menuTitle
                                                                                                             sections:[self advancedMenuSections]
                                                                                                           footerText:[self advancedMenuFooterText]];
@@ -752,8 +752,8 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
 
 - (void)presentDeleteFavoriteMenu {
     NSArray<NSDictionary<NSString *, NSString *> *> *favorites = [[BrowserFavoritesStore standardStore] favorites];
-    UIAlertController *alertController = [self browserAlertControllerWithTitle:@"Delete a Favorite"
-                                                                       message:@"Select a Favorite to Delete"];
+    UIAlertController *alertController = [self browserAlertControllerWithTitle:@"Delete a Platform"
+                                                                       message:@"Select a Platform to Delete"];
     __weak typeof(self) weakSelf = self;
     
     [favorites enumerateObjectsUsingBlock:^(NSDictionary<NSString *, NSString *> *entry, NSUInteger index, BOOL *stop) {
@@ -779,13 +779,20 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
     NSString *pageTitle = [[self.host browserWebView] title];
     NSURLRequest *request = [[self.host browserWebView] request];
     NSString *currentURL = request.URL.absoluteString ?: @"";
-    UIAlertController *alertController = [self browserAlertControllerWithTitle:@"Name New Favorite"
+    if ([[BrowserFavoritesStore standardStore] containsSiteOfURLString:currentURL]) {
+        UIAlertController *existsController = [self browserAlertControllerWithTitle:@"Already in Platforms"
+                                                                             message:request.URL.host ?: currentURL];
+        [existsController addAction:[self browserCancelAction]];
+        [self.host browserPresentViewController:existsController];
+        return;
+    }
+    UIAlertController *alertController = [self browserAlertControllerWithTitle:@"Name New Platform"
                                                                        message:currentURL];
     __weak typeof(self) weakSelf = self;
     
     [alertController addTextFieldWithConfigurationHandler:^(UITextField *textField) {
         textField.keyboardType = UIKeyboardTypeDefault;
-        textField.placeholder = @"Name New Favorite";
+        textField.placeholder = @"Name New Platform";
         textField.text = pageTitle;
         textField.textColor = MenuTextColor();
         [textField setReturnKeyType:UIReturnKeyDone];
@@ -808,7 +815,7 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
 
 - (void)presentFavoritesMenu {
     NSArray<NSDictionary<NSString *, NSString *> *> *favorites = [[BrowserFavoritesStore standardStore] favorites];
-    UIAlertController *alertController = [self browserAlertControllerWithTitle:@"Favorites" message:@""];
+    UIAlertController *alertController = [self browserAlertControllerWithTitle:@"Platforms" message:@""];
     __weak typeof(self) weakSelf = self;
     
     [favorites enumerateObjectsUsingBlock:^(NSDictionary<NSString *, NSString *> *entry, NSUInteger index, BOOL *stop) {
@@ -827,14 +834,14 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
     }];
     
     if (favorites.count > 0) {
-        [alertController addAction:[self browserActionWithTitle:@"Delete a Favorite"
+        [alertController addAction:[self browserActionWithTitle:@"Delete a Platform"
                                                           style:UIAlertActionStyleDestructive
                                                         handler:^(__unused UIAlertAction *action) {
             [weakSelf presentDeleteFavoriteMenu];
         }]];
     }
     
-    [alertController addAction:[self browserActionWithTitle:@"Add Current Page to Favorites"
+    [alertController addAction:[self browserActionWithTitle:@"Add Current Page to Platforms"
                                                       style:UIAlertActionStyleDefault
                                                     handler:^(__unused UIAlertAction *action) {
         [weakSelf presentAddFavoritePrompt];
@@ -1172,7 +1179,7 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
 
 - (BrowserAdvancedMenuItem *)favoritesHomePageToggleMenuItem {
     NSString *(^titleForState)(BOOL) = ^NSString *(BOOL enabled) {
-        return enabled ? @"Favorites as Home Page: On" : @"Favorites as Home Page: Off";
+        return enabled ? @"Platforms as Home Page: On" : @"Platforms as Home Page: Off";
     };
     BrowserPreferencesStore *preferencesStore = self.preferencesStore;
     BrowserAdvancedMenuItem *item = [self advancedMenuItemWithTitle:titleForState(preferencesStore.favoritesHomePageEnabled)
@@ -1185,7 +1192,7 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
         preferencesStore.favoritesHomePageEnabled = next;
         return titleForState(next);
     };
-    item.explanation = @"When On, Go To Home Page, new tabs and On Launch: Home Page show all your Favorites instead of loading the home page.";
+    item.explanation = @"When On, Go To Home Page, new tabs and On Launch: Home Page show all your Platforms instead of loading the home page.";
     return item;
 }
 
@@ -1219,12 +1226,12 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
 }
 
 - (BrowserAdvancedMenuItem *)supportMenuItem {
-    BrowserAdvancedMenuItem *item = [self advancedMenuItemWithTitle:@"Support Nebula ♥"
+    BrowserAdvancedMenuItem *item = [self advancedMenuItemWithTitle:@"Support Casiopea ♥"
                                                               style:UIAlertActionStyleDefault
                                                             handler:^{
         [self.host browserShowDonate];
     }];
-    item.explanation = @"Nebula Browser is free and open source. If you'd like to support its ongoing development and help shape new features, this opens a code you can scan to contribute. Thank you!";
+    item.explanation = @"Casiopea Browser is free and open source. If you'd like to support its ongoing development and help shape new features, this opens a code you can scan to contribute. Thank you!";
     return item;
 }
 
@@ -1233,40 +1240,6 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
                                      style:UIAlertActionStyleDefault
                                    handler:^{
         [self.host browserShowHints];
-    }];
-}
-
-- (BrowserAdvancedMenuItem *)showGuideOnLaunchMenuItem {
-    NSString *(^titleForState)(BOOL) = ^NSString *(BOOL showOnLaunch) {
-        return showOnLaunch ? @"Show Guide On Launch: On" : @"Show Guide On Launch: Off";
-    };
-    BrowserPreferencesStore *preferencesStore = self.preferencesStore;
-    BrowserAdvancedMenuItem *item = [self advancedMenuItemWithTitle:titleForState(!preferencesStore.dontShowHintsOnLaunch)
-                                                              style:UIAlertActionStyleDefault
-                                                            handler:nil];
-    item.adjustHandler = ^NSString *(__unused NSInteger direction) {
-        preferencesStore.dontShowHintsOnLaunch = !preferencesStore.dontShowHintsOnLaunch;
-        return titleForState(!preferencesStore.dontShowHintsOnLaunch);
-    };
-    return item;
-}
-
-- (UIAlertAction *)wkWebViewProofOfConceptAction {
-    return [self browserActionWithTitle:@"Open WKWebView PoC"
-                                  style:UIAlertActionStyleDefault
-                                handler:^(__unused UIAlertAction *action) {
-        Class proofOfConceptControllerClass = NSClassFromString(@"BrowserWKWebViewProofOfConceptViewController");
-        UIViewController *viewController = nil;
-        if (proofOfConceptControllerClass != Nil) {
-            viewController = [proofOfConceptControllerClass new];
-            viewController.modalPresentationStyle = UIModalPresentationFullScreen;
-        } else {
-            viewController = [UIAlertController alertControllerWithTitle:@"WKWebView PoC Missing"
-                                                                 message:@"The proof-of-concept controller was not compiled into this build."
-                                                          preferredStyle:UIAlertControllerStyleAlert];
-            [(UIAlertController *)viewController addAction:[self browserCancelAction]];
-        }
-        [self.host browserPresentViewController:viewController];
     }];
 }
 
@@ -1287,7 +1260,7 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
 }
 
 - (BrowserAdvancedMenuItem *)favoritesMenuItem {
-    return [self advancedMenuItemWithTitle:@"Favorites"
+    return [self advancedMenuItemWithTitle:@"Platforms"
                                      style:UIAlertActionStyleDefault
                                    handler:^{
         [self presentFavoritesMenu];
@@ -1387,13 +1360,13 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
         preferencesStore.arrowDoubleTapShortcutsEnabled = next;
         return titleForState(next);
     };
-    item.explanation = @"Double-press a direction to jump:\n\n• Up — Tabs\n• Down — Favorites\n• Left — History\n• Right — New Tab\n\nTurn off if you only want the arrows to scroll.";
+    item.explanation = @"In cursor mode, double-press a direction to jump:\n\n• Up — Tabs\n• Down — Platforms\n• Left — History\n• Right — New Tab\n\nTurn off if you only want the arrows to scroll.";
     return item;
 }
 
 - (BrowserAdvancedMenuItem *)remoteServerToggleMenuItem {
     NSString *(^titleForState)(BOOL) = ^NSString *(BOOL enabled) {
-        return enabled ? @"Nebula Remote: On" : @"Nebula Remote: Off";
+        return enabled ? @"Casiopea Remote: On" : @"Casiopea Remote: Off";
     };
     id<BrowserMenuCoordinatorHost> host = self.host;
     NSString *(^explanationForState)(BOOL) = ^NSString *(BOOL enabled) {
@@ -1451,11 +1424,15 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
     BrowserAdvancedMenuItem *item = [self advancedMenuItemWithTitle:titleForMode()
                                                               style:UIAlertActionStyleDefault
                                                             handler:nil];
-    item.adjustHandler = ^NSString *(__unused NSInteger direction) {
-        preferencesStore.launchPageMode = preferencesStore.launchPageMode == 1 ? 0 : 1;
+    item.adjustHandler = ^NSString *(NSInteger direction) {
+        // Favorites → Last Session → Home Page, wrapping either way.
+        NSArray<NSNumber *> *order = @[@2, @0, @1];
+        NSInteger index = (NSInteger)[order indexOfObject:@(preferencesStore.launchPageMode)];
+        NSInteger next = (index + (direction < 0 ? -1 : 1) + (NSInteger)order.count) % (NSInteger)order.count;
+        preferencesStore.launchPageMode = order[(NSUInteger)next].unsignedIntegerValue;
         return titleForMode();
     };
-    item.explanation = @"What to open when you launch the browser:\n\n• Last Session — reopen the tabs you had open.\n• Home Page — start fresh on your home page.";
+    item.explanation = @"What to open when you launch the browser:\n\n• Platforms — your saved sites as tiles; Menu continues your last session.\n• Last Session — reopen the tabs you had open.\n• Home Page — start fresh on your home page.";
     return item;
 }
 
@@ -1472,7 +1449,7 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
         preferencesStore.clearHistoryOnExit = next;
         return titleForState(next);
     };
-    item.explanation = @"When you close the app, erase your browsing history automatically. Favorites and settings are kept.";
+    item.explanation = @"When you close the app, erase your browsing history automatically. Platforms and settings are kept.";
     return item;
 }
 
@@ -1567,7 +1544,6 @@ withAnimationCoordinator:(UIFocusAnimationCoordinator *)coordinator {
         [BrowserAdvancedMenuSection sectionWithTitle:@"Help"
                                                items:@[
             [self usageGuideMenuItem],
-            [self showGuideOnLaunchMenuItem],
             [self supportMenuItem],
         ]],
     ];

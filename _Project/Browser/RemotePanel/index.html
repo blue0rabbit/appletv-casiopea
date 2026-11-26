@@ -5,30 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Nebula">
+<meta name="apple-mobile-web-app-title" content="Casiopea">
 <meta name="theme-color" content="#1B1035">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/app.css">
-<title>Nebula Remote</title>
+<title>Casiopea Remote</title>
 </head>
 <body>
 <main>
   <header>
-    <!-- Nebula mark: same geometry as Icons/nebula_icons.swift (ring tilted -18°). -->
-    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-      <g transform="rotate(-18 32 32)" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="3" stroke-linecap="round"><path d="M5 32 A27 9 0 0 1 59 32"/></g>
-      <circle cx="32" cy="32" r="14" fill="#D9D4E8"/>
-      <circle cx="33.2" cy="30.9" r="14" fill="#4B3A8C" fill-opacity=".22"/>
-      <g transform="rotate(-18 32 32)" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="3" stroke-linecap="round"><path d="M5 32 A27 9 0 0 0 59 32"/></g>
-      <g stroke="#fff" stroke-opacity=".85" stroke-width="1.4" stroke-linecap="round"><path d="M53 10v6M50 13h6"/><path d="M10 48v4M8 50h4"/><path d="M50 50v3M48.5 51.5h3"/></g>
-    </svg>
-    <div class="brand"><span class="wordmark">NEBULA</span><span class="sub">REMOTE</span></div>
+    <img class="logo" src="/logo.png" alt="">
+    <div class="brand"><span class="wordmark">CASIOPEA</span><span class="sub">REMOTE</span></div>
     <div id="status" class="status"><i class="dot"></i><span id="statusText">Connecting…</span></div>
   </header>
 
   <section id="fieldCard" class="card field" hidden>
-    <p class="ask">Nebula asks for<strong id="fieldTitle"></strong></p>
+    <p class="ask">Casiopea asks for<strong id="fieldTitle"></strong></p>
     <input id="fieldInput" type="text" autocomplete="off" autocapitalize="off">
     <label class="check"><input id="fieldSubmit" type="checkbox"> Submit form</label>
     <button id="fieldSend" class="primary">Send to TV</button>
@@ -55,7 +48,7 @@
     <button data-section="write" class="active">Type</button>
     <button data-section="trackpad">Trackpad</button>
     <button data-section="tabs">Tabs <span id="tabCount" class="count"></span></button>
-    <button data-section="favorites">Favorites</button>
+    <button data-section="favorites">Platforms</button>
     <button data-section="home">Home</button>
   </nav>
 
@@ -90,7 +83,7 @@
     </section>
 
     <section id="favorites" class="card panel">
-      <div class="panel-head"><h2>Favorites</h2><button id="favAddCurrent" class="secondary small" data-action="favorites/add">+ Current page</button></div>
+      <div class="panel-head"><h2>Platforms</h2><button id="favAddCurrent" class="secondary small" data-action="favorites/add">+ Current page</button></div>
       <ul id="favList" class="list"></ul>
       <form id="favAddForm" class="add-form">
         <input id="favAddURL" type="url" placeholder="https://…" autocomplete="off" autocapitalize="off" autocorrect="off">
@@ -108,14 +101,15 @@
         <button id="homeUseCurrent" class="secondary" data-action="home">Use current page</button>
         <button id="homeSave" class="primary" data-action="home">Save</button>
       </div>
-      <label class="check"><input id="homeFavorites" type="checkbox" data-action="home"> Show Favorites as the home page</label>
-      <p class="field-label">When Nebula opens</p>
+      <label class="check"><input id="homeFavorites" type="checkbox" data-action="home"> Show Platforms as the home page</label>
+      <p class="field-label">When Casiopea opens</p>
+      <label class="radio"><input type="radio" name="launch" value="favorites" data-action="home"> Platforms</label>
       <label class="radio"><input type="radio" name="launch" value="last-session" data-action="home"> Last session</label>
       <label class="radio"><input type="radio" name="launch" value="home-page" data-action="home"> Home page</label>
       <div id="homeToast" class="toast"></div>
     </section>
   </div>
-  <footer>Works while Nebula is open on the TV</footer>
+  <footer>Works while Casiopea is open on the TV</footer>
 </main>
 <script src="/app.js"></script>
 </body>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Integration probe for the Nebula Remote trackpad WebSocket.
+"""Integration probe for the Casiopea Remote trackpad WebSocket.
 
 Usage: trackpad_probe.py HOST[:PORT]   (e.g. localhost:8080 or Alans-Apple-TV-4K.local:8080)
 Prints PASS/FAIL/SKIP per check; exits non-zero if any check fails. Standard library only.
@@ -106,14 +106,14 @@ panel.close()
 report("origin", evil_response.startswith("HTTP/1.1 403") and panel_response.startswith("HTTP/1.1 101"),
        f"evil -> {evil_response.splitlines()[0] if evil_response else 'none'}, panel -> {panel_response.splitlines()[0] if panel_response else 'none'}")
 
-# click-in-scroll-mode (before moving, which would switch modes on its own)
+# click-in-focus-mode (before moving, which would switch modes on its own)
 start = cursor()
-if start["mode"] == "scroll":
+if start["mode"] == "focus":
     send(sock, {"t": "c"})
     after = wait_for(lambda s: s["mode"] == "cursor", 1.0)
-    report("click-in-scroll-mode", after["mode"] == "cursor", f"mode {start['mode']} -> {after['mode']}")
+    report("click-in-focus-mode", after["mode"] == "cursor", f"mode {start['mode']} -> {after['mode']}")
 else:
-    report("click-in-scroll-mode", None, "TV already in cursor mode")
+    report("click-in-focus-mode", None, "TV already in cursor mode")
 
 # move (go left first so +100 has room before the right edge)
 send(sock, {"t": "m", "dx": -400, "dy": 0})

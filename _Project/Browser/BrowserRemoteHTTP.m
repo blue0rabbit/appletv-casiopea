@@ -250,7 +250,7 @@ NSDictionary *BrowserRemoteActionPayload(NSString *action, id JSON, NSString **o
             payload[@"url"] = BrowserRemoteTrimmed(body[@"url"]);
         }
         if (body[@"launch"] != nil) {
-            if (![@[@"last-session", @"home-page"] containsObject:body[@"launch"]]) {
+            if (![@[@"last-session", @"home-page", @"favorites"] containsObject:body[@"launch"]]) {
                 return BrowserRemoteInvalidPayload(outErrorCode, @"invalid-launch");
             }
             payload[@"launch"] = body[@"launch"];

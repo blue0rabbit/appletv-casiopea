@@ -30,7 +30,7 @@ main { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; 
 main > * { min-width: 0; } /* flex children must not grow to fit long unbroken text */
 
 header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 4px 2px; }
-.logo { width: 56px; height: 56px; flex: none; filter: drop-shadow(0 4px 14px rgba(0,0,0,.35)); }
+.logo { width: 56px; height: 56px; flex: none; border-radius: 50%; filter: drop-shadow(0 4px 14px rgba(0,0,0,.35)); }
 .brand { display: flex; flex-direction: column; line-height: 1.1; }
 .wordmark { font-size: 22px; font-weight: 700; letter-spacing: .32em; }
 .sub { font-size: 12px; font-weight: 600; letter-spacing: .42em; color: var(--accent); margin-top: 4px; }

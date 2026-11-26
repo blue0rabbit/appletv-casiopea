@@ -60,11 +60,38 @@ static NSString *BrowserTrimmed(NSString *string) {
     [[NSNotificationCenter defaultCenter] postNotificationName:BrowserFavoritesStoreDidChangeNotification object:self];
 }
 
-- (void)addURLString:(NSString *)URLString title:(NSString *)title {
-    NSString *storedTitle = BrowserTrimmed(title ?: @"").length > 0 ? title : URLString;
+static NSString *BrowserSiteKey(NSString *URLString) {
+    NSString *host = [NSURL URLWithString:URLString].host.lowercaseString;
+    if (host.length == 0) {
+        return URLString;
+    }
+    return [host hasPrefix:@"www."] ? [host substringFromIndex:4] : host;
+}
+
+// Index of the entry for URLString's site, skipping `ignoredIndex`; NSNotFound if none.
+static NSUInteger BrowserIndexOfSite(NSArray<NSDictionary *> *favorites, NSString *URLString, NSUInteger ignoredIndex) {
+    NSString *siteKey = BrowserSiteKey(URLString);
+    for (NSUInteger index = 0; index < favorites.count; index++) {
+        if (index != ignoredIndex && [BrowserSiteKey(favorites[index][@"url"]) isEqualToString:siteKey]) {
+            return index;
+        }
+    }
+    return NSNotFound;
+}
+
+- (BOOL)containsSiteOfURLString:(NSString *)URLString {
+    return BrowserIndexOfSite(self.favorites, URLString, NSNotFound) != NSNotFound;
+}
+
+- (BOOL)addURLString:(NSString *)URLString title:(NSString *)title {
     NSMutableArray *favorites = [self.favorites mutableCopy];
+    if (BrowserIndexOfSite(favorites, URLString, NSNotFound) != NSNotFound) {
+        return NO;
+    }
+    NSString *storedTitle = BrowserTrimmed(title ?: @"").length > 0 ? title : URLString;
     [favorites addObject:@{@"url": URLString, @"title": storedTitle}];
     [self saveFavorites:favorites];
+    return YES;
 }
 
 - (BrowserFavoritesEditResult)checkIndex:(NSUInteger)index
@@ -84,6 +111,9 @@ static NSString *BrowserTrimmed(NSString *string) {
     BrowserFavoritesEditResult result = [self checkIndex:index expectedURLString:expectedURLString inFavorites:favorites];
     if (result != BrowserFavoritesEditResultOK) {
         return result;
+    }
+    if (BrowserIndexOfSite(favorites, URLString, index) != NSNotFound) {
+        return BrowserFavoritesEditResultDuplicate;
     }
     favorites[index] = @{@"url": URLString, @"title": BrowserTrimmed(title).length > 0 ? title : URLString};
     [self saveFavorites:favorites];

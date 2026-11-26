@@ -1,4 +1,4 @@
-// Tests for the pure-Foundation parts of Nebula Remote. Run with Tests/run-remote-tests.sh.
+// Tests for the pure-Foundation parts of Casiopea Remote. Run with Tests/run-remote-tests.sh.
 #import <Foundation/Foundation.h>
 
 #import "BrowserFavoritesStore.h"
@@ -163,7 +163,7 @@ static NSDictionary *Fav(NSString *url, NSString *title) {
 }
 
 static void testReadsStoredPairs(void) {
-    NSString *suite = @"nebula.tests.readsStoredPairs";
+    NSString *suite = @"casiopea.tests.readsStoredPairs";
     BrowserFavoritesStore *store = FavoritesStore(suite, @[@[@"https://a.com", @"A"], @[@"https://b.com", @"B"]]);
     NSArray *expected = @[Fav(@"https://a.com", @"A"), Fav(@"https://b.com", @"B")];
     BOOL ok = [store.favorites isEqualToArray:expected];
@@ -172,7 +172,7 @@ static void testReadsStoredPairs(void) {
 }
 
 static void testSkipsCorruptEntries(void) {
-    NSString *suite = @"nebula.tests.skipsCorrupt";
+    NSString *suite = @"casiopea.tests.skipsCorrupt";
     BrowserFavoritesStore *store = FavoritesStore(suite, @[@3, @[@"https://a.com"], @[@"https://b.com", @"B"], @"x", @[@4, @"N"]]);
     NSArray *favorites = store.favorites;
     RemoveSuite(suite);
@@ -182,7 +182,7 @@ static void testSkipsCorruptEntries(void) {
 }
 
 static void testAddUsesURLWhenTitleBlank(void) {
-    NSString *suite = @"nebula.tests.addBlankTitle";
+    NSString *suite = @"casiopea.tests.addBlankTitle";
     BrowserFavoritesStore *store = FavoritesStore(suite, nil);
     [store addURLString:@"https://c.com" title:@"  "];
     NSArray *stored = [[[NSUserDefaults alloc] initWithSuiteName:suite] arrayForKey:@"FAVORITES"];
@@ -192,8 +192,27 @@ static void testAddUsesURLWhenTitleBlank(void) {
     EXPECT(([stored.lastObject isEqual:@[@"https://c.com", @"https://c.com"]]), @"stored %@", stored);
 }
 
+static void testAddRejectsSiteAlreadyStored(void) {
+    NSString *suite = @"casiopea.tests.addDuplicate";
+    BrowserFavoritesStore *store = FavoritesStore(suite, @[@[@"https://www.a.com/en", @"A"]]);
+    BOOL sameSite = [store addURLString:@"https://a.com/movie/1" title:@"Movie"];
+    BOOL otherSite = [store addURLString:@"https://b.com" title:@"B"];
+    NSUInteger count = store.favorites.count;
+    RemoveSuite(suite);
+    EXPECT(!sameSite && otherSite && count == 2, @"sameSite %d otherSite %d count %lu", sameSite, otherSite, (unsigned long)count);
+}
+
+static void testUpdateRejectsSiteOfAnotherEntry(void) {
+    NSString *suite = @"casiopea.tests.updateDuplicate";
+    BrowserFavoritesStore *store = FavoritesStore(suite, @[@[@"https://a.com", @"A"], @[@"https://b.com", @"B"]]);
+    BrowserFavoritesEditResult clash = [store updateAtIndex:1 expectedURLString:@"https://b.com" title:@"B" URLString:@"https://a.com/x"];
+    BrowserFavoritesEditResult ownSite = [store updateAtIndex:1 expectedURLString:@"https://b.com" title:@"B2" URLString:@"https://b.com/home"];
+    RemoveSuite(suite);
+    EXPECT(clash == BrowserFavoritesEditResultDuplicate && ownSite == BrowserFavoritesEditResultOK, @"clash %ld own %ld", (long)clash, (long)ownSite);
+}
+
 static void testRemoveWithStaleURLIsRejected(void) {
-    NSString *suite = @"nebula.tests.removeStale";
+    NSString *suite = @"casiopea.tests.removeStale";
     BrowserFavoritesStore *store = FavoritesStore(suite, @[@[@"https://a.com", @"A"], @[@"https://b.com", @"B"]]);
     BrowserFavoritesEditResult stale = [store removeAtIndex:0 expectedURLString:@"https://b.com"];
     NSUInteger countAfterStale = store.favorites.count;
@@ -207,7 +226,7 @@ static void testRemoveWithStaleURLIsRejected(void) {
 }
 
 static void testMoveAndUpdate(void) {
-    NSString *suite = @"nebula.tests.moveUpdate";
+    NSString *suite = @"casiopea.tests.moveUpdate";
     BrowserFavoritesStore *store = FavoritesStore(suite, @[@[@"https://a.com", @"A"], @[@"https://b.com", @"B"], @[@"https://c.com", @"C"]]);
     BrowserFavoritesEditResult move = [store moveFromIndex:0 expectedURLString:@"https://a.com" toIndex:2];
     NSArray *order = [store.favorites valueForKey:@"url"];
@@ -221,7 +240,7 @@ static void testMoveAndUpdate(void) {
 }
 
 static void testMutationPostsNotification(void) {
-    NSString *suite = @"nebula.tests.notification";
+    NSString *suite = @"casiopea.tests.notification";
     BrowserFavoritesStore *store = FavoritesStore(suite, nil);
     __block NSUInteger posts = 0;
     id observer = [[NSNotificationCenter defaultCenter] addObserverForName:BrowserFavoritesStoreDidChangeNotification
@@ -340,6 +359,8 @@ static void testHomePayload(void) {
     NSString *error = nil;
     NSDictionary *launch = BrowserRemoteActionPayload(@"home", @{@"launch": @"home-page"}, &error);
     EXPECT([launch[@"launch"] isEqualToString:@"home-page"] && error == nil, @"launch %@ %@", launch, error);
+    NSDictionary *favoritesLaunch = BrowserRemoteActionPayload(@"home", @{@"launch": @"favorites"}, &error);
+    EXPECT([favoritesLaunch[@"launch"] isEqualToString:@"favorites"] && error == nil, @"favorites launch %@ %@", favoritesLaunch, error);
     EXPECT(BrowserRemoteActionPayload(@"home", @{@"launch": @"sometimes"}, &error) == nil && [error isEqualToString:@"invalid-launch"], @"bad launch %@", error);
     error = nil;
     EXPECT(BrowserRemoteActionPayload(@"home", @{@"url": @"notaurl"}, &error) == nil && [error isEqualToString:@"invalid-url"], @"bad url %@", error);
@@ -504,6 +525,8 @@ int main(void) {
             {"testReadsStoredPairs", testReadsStoredPairs},
             {"testSkipsCorruptEntries", testSkipsCorruptEntries},
             {"testAddUsesURLWhenTitleBlank", testAddUsesURLWhenTitleBlank},
+            {"testAddRejectsSiteAlreadyStored", testAddRejectsSiteAlreadyStored},
+            {"testUpdateRejectsSiteOfAnotherEntry", testUpdateRejectsSiteOfAnotherEntry},
             {"testRemoveWithStaleURLIsRejected", testRemoveWithStaleURLIsRejected},
             {"testMoveAndUpdate", testMoveAndUpdate},
             {"testMutationPostsNotification", testMutationPostsNotification},
