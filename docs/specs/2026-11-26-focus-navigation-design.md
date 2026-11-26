@@ -12,18 +12,8 @@ i odtwarzacz. Dziś po stronie porusza się kursor, co jest niewygodne.
 **Cel:** po takiej stronie porusza się pilotem jak po natywnej aplikacji tvOS (podświetlenie
 przeskakujące między elementami), a wideo zawsze gra w natywnym odtwarzaczu.
 
-**Strony na start:** <https://lightflix.app/en>, <https://cinecat.eu>.
-
-### Co wiemy o stronach startowych
-
-- **Lightflix:** Next.js renderowany w przeglądarce; treść dociągana po załadowaniu. Górne menu
-  (Home, Movies, Shows, Discover, Search, Account), karuzela hero z „Play”/„Details”, poziome
-  rzędy z „View All”, kafelki to `<a href>` (plakat, ocena, rok). Trochę ARIA (`role="region"`,
-  `tabindex`). Odtwarzacz otwiera `?play=true`, ładowany dynamicznie (prawdopodobnie iframe
-  z obcego hosta).
-- **Cinecat:** Svelte, cała treść renderowana w JS; ładuje `devtools-guard.js` (wykrywanie
-  narzędzi deweloperskich — utrudnia analizę w przeglądarce na Macu).
-- **Wniosek:** obie to SPA — silnik musi reagować na zmiany DOM i nawigację bez przeładowania.
+Takie strony to zwykle aplikacje SPA: treść dociąga się po załadowaniu, a „przejście na inną
+stronę” często dzieje się bez przeładowania — silnik musi reagować na zmiany DOM.
 
 ## 2. Zasady
 
@@ -105,7 +95,7 @@ przejrzenia). Gdy czegoś nie da się opisać JSON-em, rozszerzamy silnik, nie c
 
 ```json
 {
-  "domains": ["lightflix.app"],
+  "domains": ["example-streaming.app"],
   "ignore": ["footer", ".ad-banner"],
   "rows": ["section[role=region]"],
   "menu": "header nav",
@@ -126,7 +116,7 @@ przejrzenia). Gdy czegoś nie da się opisać JSON-em, rozszerzamy silnik, nie c
 
 - **Snapshot z TV:** `GET /api/site-snapshot` zwraca zrzut ekranu, uproszczony DOM, elementy
   wykryte przez silnik (z pozycjami), aktywny config i miejsca, gdzie fokus utknął. AI widzi
-  stronę dokładnie tak jak TV (ten sam silnik, user agent, bez problemu z `devtools-guard.js`).
+  stronę dokładnie tak jak TV (ten sam silnik, user agent, bez problemu ze skryptami blokującymi narzędzia deweloperskie).
 - **Pętla:** sterujesz pilotem i mówisz, gdzie fokus działa źle → Claude Code na Macu pobiera
   snapshot, pisze/poprawia config → wysyła go na TV (§7) → sprawdzasz.
 - **Testy:** silnik fokusu to osobny moduł JS. Snapshoty trafiają do repo jako przypadki testowe
@@ -135,7 +125,7 @@ przejrzenia). Gdy czegoś nie da się opisać JSON-em, rozszerzamy silnik, nie c
 
 ## 9. Etapy
 
-1. **Silnik fokusu i nowy pilot** (§3, §4) — na Lightflix, bez configu.
+1. **Silnik fokusu i nowy pilot** (§3, §4) — bez configu.
 2. **Blokowanie popupów i reklam** (§5).
 3. **Wideo:** przechwytywanie strumienia, nakładki play, fallback pełnoekranowy (§6).
 4. **Configi, snapshot, wysyłanie z Maca i testy na snapshotach** (§7, §8).

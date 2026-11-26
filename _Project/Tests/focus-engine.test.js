@@ -11,7 +11,7 @@ function rect(left, top, width, height) {
   return { left, top, width, height, right: left + width, bottom: top + height };
 }
 
-// A home page like Lightflix: a nav bar, a hero button and two rows of posters.
+// A streaming home page: a nav bar, a hero button and two rows of posters.
 const nav = [rect(40, 20, 80, 30), rect(140, 20, 80, 30), rect(240, 20, 80, 30)];
 const hero = rect(40, 200, 160, 50);
 const row1 = [0, 1, 2, 3, 4].map((i) => rect(40 + i * 220, 400, 200, 300));
